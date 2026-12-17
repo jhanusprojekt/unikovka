@@ -259,7 +259,7 @@
     .btn-primary:active { transform: scale(0.96); }
     .btn-full { width: 100%; margin-top: 14px; }
 
-    .btn-hint {
+    .btn-secondary {
       background: transparent;
       color: var(--muted);
       border: 1px dashed rgba(255, 255, 255, 0.2);
@@ -272,7 +272,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .btn-hint:hover {
+    .btn-secondary:hover {
       border-color: rgba(232, 196, 94, 0.45);
       color: var(--text);
     }
@@ -287,7 +287,6 @@
     .msg.show { display: block; animation: fadeIn 0.3s ease; }
     .msg.error { background: rgba(212, 66, 66, 0.22); border: 1px solid rgba(212, 66, 66, 0.55); color: #ffd4d4; }
     .msg.warn  { background: rgba(232, 196, 94, 0.16); border: 1px solid rgba(232, 196, 94, 0.55); color: #fff1c2; }
-    .msg.hint  { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
 
     .clock-icon {
       display: inline-block;
@@ -434,7 +433,7 @@
   // HLAVNÍ NASTAVENÍ HRY
   // =====================================================================
   const CONFIG = {
-    hudbaMp3: "", // Volitelně název vlastní MP3 v repozitáři (prázdné = hrací skříňka Tichá noc)
+    hudbaMp3: "",
 
     // 1. START (?1)
     krok1: {
@@ -450,36 +449,30 @@
         "Na mé jediné tváři se potkávají věční poutníci v nekonečném kruhu –",
         "jeden váží každý svůj krok, druhý spěchá dvanáctkrát rychleji."
       ],
-      hadankaOtazka: "Kdo jsem?",
-      napoveda: "Odpověď na hádanku není heslo do mobilu – jdi se na ten předmět v bytě podívat pěkně zblízka!"
+      hadankaOtazka: "Kdo jsem?"
     },
 
-    // 2. SLEPÁ ULIČKA (?2) – minimalistická verze
+    // 2. SLEPÁ ULIČKA (?2)
     krok2: {
       nadpis: "Ale ne… sladká návnada!"
     },
 
-    // 3. SPRÁVNÝ QR KÓD (?3) – 3 plynulé obrazovky: Super! → Vigenère → Projektor SNÍH
+    // 3. SPRÁVNÝ QR KÓD (?3) – 3A Super → 3B Vigenère → 3C Projektor SNÍH
     krok3: {
-      // 3A: Pochvala
       superNadpis: "Super! Správná cesta!",
       superText: "Nenechali jste se nachytat na sladkou návnadu. Druhý dílek finálního kódu je váš!",
       dilek2: "Dílek #2: 3",
 
-      // 3B: Vigenèrova šifra (odkaz na chodbu za zrcadlo + Dílek #3)
       vigenereKlic: "HVEZDA",
       vigenerePlaintext: "ZA ZRCADLEM NA CHODBE DILEK DEVET",
       vigenereHadankaKlice: "Třpytím se na špičce stromu a kdysi jsem dovedla tři mudrce až k cíli. (6 písmen, bez háčků a čárek)",
-      vigenereOdpovedi: ["9", "devet", "zazrcadlemnachodbedilekdevet"],
+      vigenereOdpovedi: ["9", "devet", "dilek9", "dilekdevet", "zazrcadlemnachodbedilekdevet"],
       dilek3: "Dílek #3: 9",
       stopaProjektor: "Na chodbě za zrcadlem na vás čeká stínový projektor! (Pokud chybí čtverce, nakoukněte na chodbě pod čepici.)",
-      napovedaVigenere: "Klíčové slovo pro Vigenèrovu tabulku je HVEZDA. Řádek = písmeno klíče (H, V, E, Z, D, A stále dokola), v řádku najdi písmeno šifry a nahoře odečti pravé písmeno.",
 
-      // 3C: Temný ovládací panel – Světlo a stín
       hesloProjektor: "sníh",
       dilek4: "Dílek #4: 5",
-      stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí.",
-      napovedaProjektor: "Zhasněte světlo, poskládejte všechny tři čtverce od nejmenšího okna k největšímu a pamatujte: s tečkou se koukej do tmy (tečka nahoře, směrem ke zdi). Pak zezadu posviťte baterkou mobilu."
+      stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí."
     },
 
     // 4. FINÁLNÍ TREZOR (?4)
@@ -487,8 +480,7 @@
       finalniKod: "7395",
       fotkaSkryse: "sklep.jpg",
       polohaTrezurku: "Váš 3D trezůrek s klíčem od sklepa čeká ukrytý: [SEM DOPLŇ KONKRÉTNÍ MÍSTO V BYTĚ].",
-      napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…",
-      napovedaWeb: "Poskládej všechny 4 dílky kódu, které jste cestou našli, přesně podle pravidla ze vzkazu u falešného dárku."
+      napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…"
     }
   };
 
@@ -621,7 +613,6 @@
     }
   }
 
-  // Okamžitý pokus + spolehlivé spuštění při prvním dotyku / kliknutí / stisku klávesy
   ensureMusicRunning();
   ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
     window.addEventListener(ev, ensureMusicRunning, { passive: true });
@@ -739,7 +730,7 @@
     el.innerHTML = html;
   }
 
-  // --- SPA směrování (přepínání bez přerušení hudby) ---
+  // --- SPA směrování ---
   function getRouteFromUrl() {
     const raw = window.location.search.replace("?", "");
     const first = raw.split("&")[0];
@@ -811,8 +802,6 @@
           <p class="muted" style="margin-bottom:6px;">Pečlivě si dílek poznamenej. Vaše další stopa zní:</p>
           <div class="clue-quote">${CONFIG.krok1.stopaKuchyne}</div>
         </div>
-        <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-        <div class="msg hint" id="hintBox">${CONFIG.krok1.napoveda}</div>
       `;
 
       const check = () => {
@@ -839,10 +828,9 @@
       };
       document.getElementById("btn").onclick = check;
       document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-      document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
     }
 
-    // ==================== QR #2: SLEPÁ ULIČKA (MINIMALISTICKÁ) ====================
+    // ==================== QR #2: SLEPÁ ULIČKA ====================
     else if (page === "2") {
       app.innerHTML = `
         <div class="big-emoji">🪤🎅</div>
@@ -899,10 +887,8 @@
             <p style="margin-bottom:8px;">${CONFIG.krok3.stopaProjektor}</p>
             <button class="btn-primary btn-full" id="goPanel">Přejít na temný ovládací panel →</button>
           </div>
-          <button class="btn-hint" id="tableBtn">📋 Zobrazit / skrýt Vigenèrovu tabulku</button>
+          <button class="btn-secondary" id="tableBtn">📋 Zobrazit / skrýt Vigenèrovu tabulku</button>
           <div class="vig-wrap" id="vigWrap">${buildVigenereTableHtml()}</div>
-          <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-          <div class="msg hint" id="hintBox">${CONFIG.krok3.napovedaVigenere}</div>
         `;
 
         const check = () => {
@@ -928,7 +914,6 @@
         document.getElementById("btn").onclick = check;
         document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
         document.getElementById("tableBtn").onclick = () => document.getElementById("vigWrap").classList.toggle("show");
-        document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
         document.getElementById("goPanel").onclick = () => renderApp("3", "3c");
       }
 
@@ -951,8 +936,6 @@
             <div><span class="piece-box">${CONFIG.krok3.dilek4}</span></div>
             <p style="margin-bottom:0;">${CONFIG.krok3.stopaKoupelna}</p>
           </div>
-          <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-          <div class="msg hint" id="hintBox">${CONFIG.krok3.napovedaProjektor}</div>
         `;
 
         const check = () => {
@@ -973,7 +956,6 @@
         };
         document.getElementById("btn").onclick = check;
         document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-        document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
       }
     }
 
@@ -1003,8 +985,6 @@
           <p><strong>Kde najdete klíč od sklepa?</strong><br>${CONFIG.krok4.polohaTrezurku}</p>
           <div class="riddle" style="margin-bottom:0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
         </div>
-        <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-        <div class="msg hint" id="hintBox">${CONFIG.krok4.napovedaWeb}</div>
       `;
 
       const check = () => {
@@ -1025,7 +1005,6 @@
       };
       document.getElementById("btn").onclick = check;
       document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-      document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
     }
   }
 
