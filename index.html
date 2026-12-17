@@ -6,14 +6,14 @@
   <title>Vánoční protokol: Mise Dárky</title>
   <style>
     :root {
-      --bg1: #0b1915;
+      --bg1: #081411;
       --bg2: #122922;
-      --card: rgba(18, 34, 29, 0.92);
-      --border: rgba(212, 175, 55, 0.35);
-      --gold: #e6c15c;
+      --card: rgba(16, 32, 27, 0.9);
+      --border: rgba(212, 175, 55, 0.38);
+      --gold: #e8c45e;
       --gold-dark: #b98f28;
-      --red: #c93b3b;
-      --green: #2fa36b;
+      --red: #d44242;
+      --green: #2fb674;
       --text: #f4f1ea;
       --muted: #a9bbb3;
     }
@@ -23,60 +23,161 @@
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top, #1b3b31 0%, var(--bg1) 70%);
+      background: radial-gradient(circle at 50% 10%, #1c4034 0%, var(--bg1) 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 18px 14px 80px;
       line-height: 1.55;
+      overflow-x: hidden;
     }
+
+    /* Sníh pod kartou + konfety nad kartou */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
     .card {
       width: 100%;
       max-width: 480px;
       background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 26px 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 28px rgba(232, 196, 94, 0.08);
       position: relative;
       overflow: hidden;
+      z-index: 2;
+      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .card::before {
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
       height: 4px;
-      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green), var(--gold), var(--red));
+      background-size: 200% 100%;
+      animation: shimmerBar 5s linear infinite;
+    }
+    .card.shake {
+      animation: shakeAnim 0.42s ease;
+      border-color: rgba(212, 66, 66, 0.85);
+      box-shadow: 0 0 28px rgba(212, 66, 66, 0.35);
+    }
+    .card.tick-pulse {
+      animation: tickPulse 0.9s ease;
+      border-color: rgba(232, 196, 94, 0.9);
+      box-shadow: 0 0 34px rgba(232, 196, 94, 0.38);
+    }
+    .card.unlocked {
+      border-color: rgba(47, 182, 116, 0.85);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(47, 182, 116, 0.32);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
     .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--gold);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 12px;
     }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(212, 66, 66, 0.18);
+      border: 1px solid rgba(212, 66, 66, 0.45);
+      color: #ffb8b8;
+      transition: all 0.35s ease;
+    }
+    .status-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff5b5b;
+      box-shadow: 0 0 8px #ff5b5b;
+      animation: blinkDot 1.6s ease-in-out infinite;
+    }
+    .status-pill.open {
+      background: rgba(47, 182, 116, 0.2);
+      border-color: rgba(47, 182, 116, 0.6);
+      color: #a8f5cd;
+    }
+    .status-pill.open .dot {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: none;
+    }
+
     h1 {
       margin: 0 0 12px;
       font-size: 1.55rem;
       color: #fff;
       line-height: 1.25;
+      text-shadow: 0 2px 14px rgba(232, 196, 94, 0.22);
     }
     p { margin: 0 0 14px; color: var(--text); }
     .muted { color: var(--muted); font-size: 0.93rem; }
+
     .riddle {
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.32);
       border-left: 3px solid var(--gold);
-      padding: 14px 16px;
-      border-radius: 8px;
+      padding: 15px 16px;
+      border-radius: 10px;
       font-style: italic;
       margin: 16px 0;
-      white-space: pre-line;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
     }
+    .riddle-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(5px);
+      animation: lineReveal 0.55s ease forwards;
+    }
+    .riddle-question {
+      display: block;
+      margin-top: 12px;
+      font-style: normal;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      opacity: 0;
+      animation: lineReveal 0.6s ease forwards;
+    }
+
     .input-row {
       display: flex;
       gap: 8px;
@@ -84,8 +185,8 @@
     }
     input[type="text"] {
       flex: 1;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 10px;
       padding: 13px 14px;
       color: #fff;
@@ -93,13 +194,14 @@
       outline: none;
       text-align: center;
       letter-spacing: 0.06em;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     input[type="text"]:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(230, 193, 92, 0.2);
+      box-shadow: 0 0 0 3px rgba(232, 196, 94, 0.2);
     }
     button {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      background: linear-gradient(135deg, #f3d478, var(--gold-dark));
       color: #161616;
       border: none;
       border-radius: 10px;
@@ -107,19 +209,30 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(232, 196, 94, 0.25);
     }
-    button:active { transform: scale(0.97); }
+    button:hover { filter: brightness(1.06); }
+    button:active { transform: scale(0.96); }
+
     .btn-hint {
       background: transparent;
       color: var(--muted);
       border: 1px dashed rgba(255, 255, 255, 0.2);
+      box-shadow: none;
       width: 100%;
       margin-top: 16px;
       padding: 9px;
       font-size: 0.88rem;
       font-weight: 500;
     }
+    .btn-hint:hover {
+      border-color: rgba(232, 196, 94, 0.45);
+      color: var(--text);
+    }
+
     .msg {
       margin-top: 14px;
       padding: 12px 14px;
@@ -127,38 +240,48 @@
       font-size: 0.95rem;
       display: none;
     }
-    .msg.show { display: block; animation: fadeIn 0.25s ease; }
-    .msg.error { background: rgba(201, 59, 59, 0.22); border: 1px solid rgba(201, 59, 59, 0.55); color: #ffd4d4; }
-    .msg.warn  { background: rgba(230, 193, 92, 0.16); border: 1px solid rgba(230, 193, 92, 0.5); color: #fff1c2; }
+    .msg.show { display: block; animation: fadeIn 0.3s ease; }
+    .msg.error { background: rgba(212, 66, 66, 0.22); border: 1px solid rgba(212, 66, 66, 0.55); color: #ffd4d4; }
+    .msg.warn  { background: rgba(232, 196, 94, 0.16); border: 1px solid rgba(232, 196, 94, 0.55); color: #fff1c2; }
     .msg.hint  { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
+
+    .clock-icon {
+      display: inline-block;
+      margin-right: 6px;
+      animation: clockWiggle 0.6s ease-in-out 2;
+    }
+
     .reward {
       display: none;
       margin-top: 18px;
       padding: 18px;
       border-radius: 12px;
-      background: rgba(47, 163, 107, 0.15);
-      border: 1px solid rgba(47, 163, 107, 0.55);
-      animation: fadeIn 0.35s ease;
+      background: linear-gradient(180deg, rgba(47, 182, 116, 0.2), rgba(47, 182, 116, 0.09));
+      border: 1px solid rgba(47, 182, 116, 0.6);
+      box-shadow: 0 0 22px rgba(47, 182, 116, 0.18);
     }
-    .reward.show { display: block; }
+    .reward.show { display: block; animation: rewardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
     .piece-box {
       display: inline-block;
-      margin: 8px 0 12px;
-      padding: 8px 16px;
+      margin: 10px 0 12px;
+      padding: 9px 18px;
       border-radius: 10px;
-      background: rgba(230, 193, 92, 0.18);
+      background: rgba(232, 196, 94, 0.18);
       border: 1px solid var(--gold);
       color: var(--gold);
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       letter-spacing: 0.12em;
+      box-shadow: 0 0 18px rgba(232, 196, 94, 0.22);
     }
     .clue-quote {
       font-size: 1.15rem;
       font-weight: 700;
       color: #fff;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(232, 196, 94, 0.28);
+      padding: 13px;
       border-radius: 8px;
       text-align: center;
       margin-top: 8px;
@@ -171,20 +294,10 @@
       background: #000;
       text-align: center;
     }
-    .photo-wrap img {
-      width: 100%;
-      display: block;
-    }
-    .photo-fallback {
-      padding: 28px 14px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .deadend-icon {
-      font-size: 2.8rem;
-      text-align: center;
-      margin: 4px 0 10px;
-    }
+    .photo-wrap img { width: 100%; display: block; }
+    .photo-fallback { padding: 28px 14px; color: var(--muted); font-size: 0.9rem; }
+    .deadend-icon { font-size: 2.8rem; text-align: center; margin: 4px 0 10px; }
+
     /* Testovací lišta (zobrazí se jen bez ?1..?4 nebo s ?test) */
     .dev-bar {
       position: fixed;
@@ -209,19 +322,57 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
-    .dev-bar a.active {
-      background: var(--gold);
-      color: #111;
-      font-weight: 700;
+    .dev-bar a.active { background: var(--gold); color: #111; font-weight: 700; }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shimmerBar {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.35; transform: scale(0.8); }
+    }
+    @keyframes lineReveal {
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to   { opacity: 1; transform: translateY(0); }
     }
+    @keyframes rewardPop {
+      0%   { opacity: 0; transform: scale(0.92) translateY(10px); }
+      65%  { opacity: 1; transform: scale(1.02) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+    @keyframes tickPulse {
+      0%   { transform: scale(1); }
+      25%  { transform: scale(1.015); }
+      50%  { transform: scale(1); }
+      75%  { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes clockWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25%      { transform: rotate(-16deg); }
+      75%      { transform: rotate(16deg); }
+    }
   </style>
 </head>
 <body>
 
+<canvas id="snowCanvas"></canvas>
+<canvas id="fxCanvas"></canvas>
 <main class="card" id="app"></main>
 <nav class="dev-bar" id="devBar" style="display:none;"></nav>
 
@@ -232,21 +383,23 @@
   const CONFIG = {
     // 1. START (?1)
     krok1: {
-      heslo: "vánoce",                 // Skutečné heslo z hodin (nezáleží na velikosti/diakritice)
+      heslo: "vánoce",
       chytakSlova: ["hodiny", "hodin", "budik", "cas"],
-      chytakKodTrezoru: "4927",        // Kód z rubu QR #1 (kdyby ho zkusili zadat hned na startu)
-      dilek1: "Dílek #1: 7",           // Uprav až doladíme všechny 4 dílky
+      chytakHlaska: "Tik tak… Správné slovo ti mohu říci jen já.",
+      chytakKodTrezoru: "4927",
+      dilek1: "Dílek #1: 7",
       stopaKuchyne: "„Vařila myšička kašičku“",
-      hadanka:
-        "Nemám nohy, přesto stále běžím,\n" +
-        "na zdi nebo na poličce ležím.\n" +
-        "Dvě ruce mám, co pořád dokola jdou,\n" +
-        "a odměřují chvíli sváteční i všední.\n\n" +
-        "Kdo jsem?",
-      napoveda: "Slovo, na které ukazuje hádanka, není heslo do mobilu – jdi se na ten předmět podívat zblízka!"
+      hadankaRadky: [
+        "Kráčím vpřed, i když se z místa nehnu.",
+        "Nemám ústa, a přesto bez přestání hlásím, co už se nevrátí.",
+        "Na mé jediné tváři se potkávají věční poutníci v nekonečném kruhu –",
+        "jeden váží každý svůj krok, druhý spěchá dvanáctkrát rychleji."
+      ],
+      hadankaOtazka: "Kdo jsem?",
+      napoveda: "Odpověď na hádanku není heslo do mobilu – jdi se na ten předmět v bytě podívat pěkně zblízka!"
     },
 
-    // 2. SLEPÁ ULIČKA (?2) – z falešného papíru ve stolní hře
+    // 2. SLEPÁ ULIČKA (?2)
     krok2: {
       nadpis: "Ale ne… sladká návnada!",
       text: "Nalétli jste na jednodušší cestu ze stolní hry. Tady žádné dárky ani další dílek kódu nejsou.",
@@ -255,23 +408,173 @@
 
     // 3. CHODBA – STÍNOVÝ PROJEKTOR (?3)
     krok3: {
-      heslo: "sníh",                   // Slovo promítnuté projektorem (přijme i "snih")
-      dilek4: "Dílek #4: 5",           // Uprav až doladíme všechny 4 dílky
+      heslo: "sníh",
+      dilek4: "Dílek #4: 5",
       stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí.",
       napoveda: "Zhasněte světlo, poskládejte všechny tři čtverce od nejmenšího okna k největšímu a pamatujte: s tečkou se koukej do tmy (tečka nahoře, směrem ke zdi). Pak zezadu posviťte baterkou mobilu."
     },
 
-    // 4. FINÁLNÍ TREZOR (?4) – z falešného dárku
+    // 4. FINÁLNÍ TREZOR (?4)
     krok4: {
-      finalniKod: "7395",              // Složený kód ze všech 4 dílků (uprav podle finálních šifer)
-      fotkaSkryse: "sklep.jpg",        // Nahraj fotku do stejné složky jako index.html
+      finalniKod: "7395",
+      fotkaSkryse: "sklep.jpg",
       polohaTrezurku: "Váš 3D trezůrek s klíčem od sklepa čeká ukrytý: [SEM DOPLŇ KONKRÉTNÍ MÍSTO V BYTĚ].",
       napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…",
       napovedaWeb: "Poskládej všechny 4 dílky kódu, které jste cestou našli, přesně podle pravidla ze vzkazu u falešného dárku."
     }
   };
 
-  // --- Pomocná normalizace textu (odstraní diakritiku, mezery, velikost písmen) ---
+  // --- Zvukové efekty přes Web Audio API (žádné externí soubory) ---
+  let audioCtx = null;
+  function getAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch { return null; }
+  }
+
+  function playTone(freq, startOffset, duration, type = "sine", vol = 0.08) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function sfxTickTak() {
+    playTone(920, 0.00, 0.06, "triangle", 0.09);
+    playTone(680, 0.32, 0.06, "triangle", 0.08);
+    playTone(920, 0.64, 0.06, "triangle", 0.07);
+    playTone(680, 0.96, 0.06, "triangle", 0.06);
+  }
+  function sfxError() {
+    playTone(210, 0.00, 0.16, "sawtooth", 0.05);
+    playTone(165, 0.12, 0.22, "sawtooth", 0.05);
+  }
+  function sfxSuccess() {
+    // Slavnostní vánoční rozklad akordu C-dur + zvoneček
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, i * 0.09, 0.65, "sine", 0.09);
+      playTone(f * 2, i * 0.09, 0.35, "triangle", 0.03);
+    });
+  }
+
+  // --- Padající sníh (pozadí) ---
+  (function initSnow() {
+    const c = document.getElementById("snowCanvas");
+    const ctx = c.getContext("2d");
+    let w, h, flakes = [];
+    function resize() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      const count = Math.min(75, Math.floor((w * h) / 14000));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 0.8,
+        vy: Math.random() * 0.85 + 0.35,
+        vx: (Math.random() - 0.5) * 0.4,
+        a: Math.random() * 0.55 + 0.25,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.phase += 0.012;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.phase) * 0.3;
+        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w + 5) f.x = -5;
+        if (f.x < -5) f.x = w + 5;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // --- Slavnostní zlaté jiskry / konfety při odemčení ---
+  const fxCanvas = document.getElementById("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  let particles = [];
+  let fxRunning = false;
+
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeFx);
+  resizeFx();
+
+  function launchSparkles() {
+    const colors = ["#f3d478", "#e8c45e", "#ffffff", "#2fb674", "#e05252"];
+    const cx = fxCanvas.width / 2;
+    const cy = fxCanvas.height * 0.42;
+    for (let i = 0; i < 85; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 7 + 2.5;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.2,
+        size: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25
+      });
+    }
+    if (!fxRunning) {
+      fxRunning = true;
+      animateFx();
+    }
+  }
+
+  function animateFx() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    particles = particles.filter(p => p.life > 0.02);
+    for (const p of particles) {
+      p.vy += 0.14;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.life -= 0.015;
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    if (particles.length > 0) {
+      requestAnimationFrame(animateFx);
+    } else {
+      fxRunning = false;
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    }
+  }
+
+  // --- Pomocné funkce ---
   function norm(str) {
     return (str || "")
       .toString()
@@ -282,25 +585,37 @@
       .replace(/[\s\-_]+/g, "");
   }
 
+  const app = document.getElementById("app");
+  function triggerCardAnim(cls) {
+    app.classList.remove("shake", "tick-pulse");
+    void app.offsetWidth; // reset animace
+    app.classList.add(cls);
+  }
+  function showMsg(el, type, html) {
+    el.className = "msg show " + type;
+    el.innerHTML = html;
+  }
+
   // --- Zjištění aktuální obrazovky z URL (?1, ?2, ?3, ?4) ---
   const search = window.location.search.replace("?", "").split("&")[0];
   const isDevMode = !["1", "2", "3", "4"].includes(search) || window.location.search.includes("test");
   const page = ["1", "2", "3", "4"].includes(search) ? search : "1";
 
-  const app = document.getElementById("app");
-
-  function showMsg(el, type, text) {
-    el.className = "msg show " + type;
-    el.textContent = text;
-  }
-
   // --- VYKRESLENÍ JEDNOTLIVÝCH OBRAZOVEK ---
   if (page === "1") {
+    const riddleHtml = CONFIG.krok1.hadankaRadky
+      .map((r, i) => `<span class="riddle-line" style="animation-delay:${0.18 + i * 0.16}s">${r}</span>`)
+      .join("") +
+      `<span class="riddle-question" style="animation-delay:${0.25 + CONFIG.krok1.hadankaRadky.length * 0.16}s">${CONFIG.krok1.hadankaOtazka}</span>`;
+
     app.innerHTML = `
-      <span class="badge">Krok 1 • Start mise</span>
+      <div class="top-row">
+        <span class="badge">Krok 1 • Start mise</span>
+        <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Systém uzamčen</span></span>
+      </div>
       <h1>🎄 Vánoční protokol aktivován</h1>
       <p>Bezpečnostní systém zamkl všechny dárky na tajné místo. Pokud je chcete získat zpět, musíte projít celou sérií úkolů a posbírat <strong>4 dílky finálního kódu</strong>.</p>
-      <div class="riddle">${CONFIG.krok1.hadanka}</div>
+      <div class="riddle">${riddleHtml}</div>
       <div class="input-row">
         <input type="text" id="ans" placeholder="Zadej tajné heslo…" autocomplete="off" />
         <button id="btn">Ověřit</button>
@@ -320,14 +635,27 @@
       const val = norm(document.getElementById("ans").value);
       const msg = document.getElementById("msg");
       if (!val) return;
+
       if (val === norm(CONFIG.krok1.heslo)) {
         msg.className = "msg";
+        app.classList.add("unlocked");
+        const pill = document.getElementById("statusPill");
+        pill.classList.add("open");
+        document.getElementById("statusText").textContent = "Zámek #1 odemčen";
         document.getElementById("reward").classList.add("show");
+        sfxSuccess();
+        launchSparkles();
       } else if (CONFIG.krok1.chytakSlova.includes(val)) {
-        showMsg(msg, "warn", "⏱️ Tik tak… slovo máš správně, ale heslo ti neprozradím já. Běž se podívat přímo na ně!");
+        triggerCardAnim("tick-pulse");
+        sfxTickTak();
+        showMsg(msg, "warn", `<span class="clock-icon">⏱️</span>${CONFIG.krok1.chytakHlaska}`);
       } else if (val === norm(CONFIG.krok1.chytakKodTrezoru)) {
+        triggerCardAnim("tick-pulse");
+        sfxTickTak();
         showMsg(msg, "warn", "🔒 Chytrý postřeh! Tohle číslo ale nepatří sem – dobře si ho zapamatuj, ještě se bude hodit.");
       } else {
+        triggerCardAnim("shake");
+        sfxError();
         showMsg(msg, "error", "Tohle heslo nesedí. Zkus to znovu.");
       }
     };
@@ -372,8 +700,13 @@
       if (!val) return;
       if (val === norm(CONFIG.krok3.heslo)) {
         msg.className = "msg";
+        app.classList.add("unlocked");
         document.getElementById("reward").classList.add("show");
+        sfxSuccess();
+        launchSparkles();
       } else {
+        triggerCardAnim("shake");
+        sfxError();
         showMsg(msg, "error", "Tenhle signál panel nepřijal. Zkontrolujte pořadí čtverců a orientaci teček.");
       }
     };
@@ -414,8 +747,13 @@
       if (!val) return;
       if (val === norm(CONFIG.krok4.finalniKod)) {
         msg.className = "msg";
+        app.classList.add("unlocked");
         document.getElementById("reward").classList.add("show");
+        sfxSuccess();
+        launchSparkles();
       } else {
+        triggerCardAnim("shake");
+        sfxError();
         showMsg(msg, "error", "Kód nesouhlasí. Zkontroluj jednotlivé dílky i jejich správné pořadí.");
       }
     };
