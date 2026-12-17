@@ -306,16 +306,33 @@
       text-align: center;
       margin-top: 8px;
     }
+
+    /* Finální sekce se 2 fotkami */
+    .final-step {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .final-step-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .photo-wrap {
-      margin: 14px 0;
+      margin: 8px 0 12px;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid var(--gold);
       background: #000;
       text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
     }
     .photo-wrap img { width: 100%; display: block; }
-    .photo-fallback { padding: 28px 14px; color: var(--muted); font-size: 0.9rem; }
+    .photo-fallback { padding: 26px 14px; color: var(--muted); font-size: 0.9rem; }
     .big-emoji {
       font-size: 3.1rem;
       text-align: center;
@@ -456,11 +473,11 @@
       stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí."
     },
 
-    // 4. FINÁLNÍ TREZOR (?4)
+    // 4. FINÁLNÍ TREZOR (?4) – 2 FOTKY: hracky.jpg (trezor s klíčem) + sklep.jpg (dárky)
     krok4: {
       finalniKod: "5937",
+      fotkaTrezor: "hracky.jpg",
       fotkaSkryse: "sklep.jpg",
-      polohaTrezurku: "Váš 3D trezůrek s klíčem od sklepa čeká ukrytý: [SEM DOPLŇ KONKRÉTNÍ MÍSTO V BYTĚ].",
       napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…"
     }
   };
@@ -885,7 +902,7 @@
       }
     }
 
-    // ==================== QR #4: FINÁLNÍ TREZOR ====================
+    // ==================== QR #4: FINÁLNÍ TREZOR (2 FOTKY) ====================
     else if (page === "4") {
       app.innerHTML = `
         <div class="top-row">
@@ -900,16 +917,30 @@
         </div>
         <div class="msg" id="msg"></div>
         <div class="reward" id="reward">
-          <strong>🎉 Trezor odemčen! Dárky jsou ve sklepě!</strong>
-          <div class="photo-wrap">
-            <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
-                 onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';" />
-            <div class="photo-fallback" id="photoFallback" style="display:none;">
-              📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do stejné složky jako index.html.
+          <strong>🎉 Trezor odemčen! Mise je skoro u konce!</strong>
+
+          <div class="final-step">
+            <div class="final-step-title">1. Tady najdete 3D trezůrek s klíčem od sklepa:</div>
+            <div class="photo-wrap">
+              <img src="${CONFIG.krok4.fotkaTrezor}" alt="Skrýš 3D trezůrku s klíčem"
+                   onerror="this.style.display='none'; document.getElementById('fallbackTrezor').style.display='block';" />
+              <div class="photo-fallback" id="fallbackTrezor" style="display:none;">
+                📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaTrezor}</strong>, až ji nahraješ do repozitáře vedle index.html.
+              </div>
+            </div>
+            <div class="riddle" style="margin:8px 0 0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
+          </div>
+
+          <div class="final-step">
+            <div class="final-step-title">2. A tady ve sklepě na vás čekají dárky:</div>
+            <div class="photo-wrap" style="margin-bottom:0;">
+              <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
+                   onerror="this.style.display='none'; document.getElementById('fallbackSklep').style.display='block';" />
+              <div class="photo-fallback" id="fallbackSklep" style="display:none;">
+                📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do repozitáře vedle index.html.
+              </div>
             </div>
           </div>
-          <p><strong>Kde najdete klíč od sklepa?</strong><br>${CONFIG.krok4.polohaTrezurku}</p>
-          <div class="riddle" style="margin-bottom:0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
         </div>
       `;
 
