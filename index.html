@@ -28,12 +28,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 14px 80px;
+      padding: 58px 14px 80px;
       line-height: 1.55;
       overflow-x: hidden;
     }
 
-    /* Sníh pod kartou + konfety nad kartou */
     #snowCanvas {
       position: fixed;
       inset: 0;
@@ -49,6 +48,35 @@
       height: 100%;
       pointer-events: none;
       z-index: 100;
+    }
+
+    /* Plovoucí tlačítko hudby */
+    .music-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      background: rgba(16, 32, 27, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s ease;
+    }
+    .music-btn:hover { border-color: var(--gold); filter: brightness(1.1); }
+    .music-btn.playing {
+      background: rgba(232, 196, 94, 0.16);
+      border-color: rgba(232, 196, 94, 0.7);
+      color: #fff3c9;
     }
 
     .card {
@@ -200,7 +228,7 @@
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(232, 196, 94, 0.2);
     }
-    button {
+    .btn-primary {
       background: linear-gradient(135deg, #f3d478, var(--gold-dark));
       color: #161616;
       border: none;
@@ -209,24 +237,24 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
       box-shadow: 0 4px 14px rgba(232, 196, 94, 0.25);
     }
-    button:hover { filter: brightness(1.06); }
-    button:active { transform: scale(0.96); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.96); }
 
     .btn-hint {
       background: transparent;
       color: var(--muted);
       border: 1px dashed rgba(255, 255, 255, 0.2);
-      box-shadow: none;
+      border-radius: 10px;
       width: 100%;
       margin-top: 16px;
       padding: 9px;
       font-size: 0.88rem;
       font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
     .btn-hint:hover {
       border-color: rgba(232, 196, 94, 0.45);
@@ -298,7 +326,7 @@
     .photo-fallback { padding: 28px 14px; color: var(--muted); font-size: 0.9rem; }
     .deadend-icon { font-size: 2.8rem; text-align: center; margin: 4px 0 10px; }
 
-    /* Testovací lišta (zobrazí se jen bez ?1..?4 nebo s ?test) */
+    /* Testovací lišta */
     .dev-bar {
       position: fixed;
       bottom: 0;
@@ -373,14 +401,19 @@
 
 <canvas id="snowCanvas"></canvas>
 <canvas id="fxCanvas"></canvas>
+<button class="music-btn" id="musicBtn" type="button">🎵 Zapnout koledu</button>
 <main class="card" id="app"></main>
 <nav class="dev-bar" id="devBar" style="display:none;"></nav>
 
 <script>
   // =====================================================================
-  // HLAVNÍ NASTAVENÍ HRY – zde můžeš kdykoliv měnit texty, hesla i fotku
+  // HLAVNÍ NASTAVENÍ HRY – zde můžeš kdykoliv měnit texty, hesla i hudbu
   // =====================================================================
   const CONFIG = {
+    // Volitelně vlastní MP3 (nahraj do repozitáře např. "koleda.mp3").
+    // Pokud zůstane prázdné "", hraje vestavěná vánoční hrací skříňka (Tichá noc).
+    hudbaMp3: "",
+
     // 1. START (?1)
     krok1: {
       heslo: "vánoce",
@@ -424,11 +457,18 @@
     }
   };
 
-  // --- Zvukové efekty přes Web Audio API (žádné externí soubory) ---
+  // --- Audio jádro (SFX + koleda v pozadí) ---
   let audioCtx = null;
+  let musicGain = null;
+
   function getAudio() {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 1.0;
+        musicGain.connect(audioCtx.destination);
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     } catch { return null; }
@@ -462,12 +502,166 @@
     playTone(165, 0.12, 0.22, "sawtooth", 0.05);
   }
   function sfxSuccess() {
-    // Slavnostní vánoční rozklad akordu C-dur + zvoneček
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       playTone(f, i * 0.09, 0.65, "sine", 0.09);
       playTone(f * 2, i * 0.09, 0.35, "triangle", 0.03);
     });
   }
+
+  // --- Vánoční koleda v pozadí: Tichá noc (hrací skříňka) nebo vlastní MP3 ---
+  const NOTES = {
+    F3: 174.61, G3: 196.00,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46
+  };
+  // [melodie, doprovod, délka v osminkách]
+  const SILENT_NIGHT = [
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
+    ["E4", ["C4", "G3"], 6],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
+    ["E4", ["C4", "G3"], 6],
+    ["D5", ["G3", "D4"], 4], ["D5", null, 2],
+    ["B4", ["G3", "D4"], 6],
+    ["C5", ["C4", "E4"], 4], ["C5", null, 2],
+    ["G4", ["C4", "E4"], 6],
+    ["A4", ["F3", "C4"], 4], ["A4", null, 2],
+    ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
+    ["E4", ["C4", "G3"], 6],
+    ["A4", ["F3", "C4"], 4], ["A4", null, 2],
+    ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
+    ["E4", ["C4", "G3"], 6],
+    ["D5", ["G3", "D4"], 4], ["D5", null, 2],
+    ["F5", ["G3", "D4"], 3], ["D5", null, 1], ["B4", null, 2],
+    ["C5", ["C4", "E4"], 6],
+    ["E5", ["C4", "G4"], 6],
+    ["C5", ["C4", "E4"], 2], ["G4", null, 2], ["E4", null, 2],
+    ["G4", ["G3", "D4"], 3], ["F4", null, 1], ["D4", null, 2],
+    ["C4", ["C4", "E4"], 6],
+    [null, null, 4]
+  ];
+
+  const musicBtn = document.getElementById("musicBtn");
+  let musicPlaying = false;
+  let userMuted = false;
+  let noteIdx = 0;
+  let noteTimer = null;
+  let mp3Audio = null;
+
+  function playMusicBoxTone(freq, durSec, vol) {
+    const ctx = getAudio();
+    if (!ctx || !musicGain) return;
+    const now = ctx.currentTime;
+
+    // Základní teplý tón + jemná cinkavá oktáva (efekt hrací skříňky)
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, now);
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(vol, now + 0.025);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.15);
+
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(vol * 0.18, now + 0.015);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(durSec * 0.55, 0.5));
+
+    osc1.connect(g1); g1.connect(musicGain);
+    osc2.connect(g2); g2.connect(musicGain);
+
+    osc1.start(now); osc2.start(now);
+    osc1.stop(now + durSec * 1.2 + 0.05);
+    osc2.stop(now + Math.min(durSec * 0.6, 0.55) + 0.05);
+  }
+
+  function stepMelody() {
+    if (!musicPlaying) return;
+    const [mel, chord, units] = SILENT_NIGHT[noteIdx];
+    const stepMs = units * 330; // klidné sváteční tempo
+    const durSec = (stepMs / 1000) * 1.1;
+
+    if (mel && NOTES[mel]) {
+      playMusicBoxTone(NOTES[mel], durSec, 0.048);
+    }
+    if (chord) {
+      chord.forEach(n => {
+        if (NOTES[n]) playMusicBoxTone(NOTES[n], durSec * 1.3, 0.014);
+      });
+    }
+
+    noteIdx = (noteIdx + 1) % SILENT_NIGHT.length;
+    noteTimer = setTimeout(stepMelody, stepMs);
+  }
+
+  function updateMusicBtn() {
+    if (musicPlaying) {
+      musicBtn.classList.add("playing");
+      musicBtn.textContent = "🔊 Koleda hraje";
+    } else {
+      musicBtn.classList.remove("playing");
+      musicBtn.textContent = userMuted ? "🔇 Ztlumeno" : "🎵 Zapnout koledu";
+    }
+  }
+
+  function startMusic() {
+    if (musicPlaying) return;
+    if (CONFIG.hudbaMp3) {
+      if (!mp3Audio) {
+        mp3Audio = new Audio(CONFIG.hudbaMp3);
+        mp3Audio.loop = true;
+        mp3Audio.volume = 0.28;
+      }
+      mp3Audio.play().then(() => {
+        musicPlaying = true;
+        updateMusicBtn();
+      }).catch(() => {});
+    } else {
+      const ctx = getAudio();
+      if (!ctx) return;
+      musicGain.gain.cancelScheduledValues(ctx.currentTime);
+      musicGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.08);
+      musicPlaying = true;
+      updateMusicBtn();
+      stepMelody();
+    }
+  }
+
+  function stopMusic() {
+    musicPlaying = false;
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    if (mp3Audio) {
+      mp3Audio.pause();
+    } else if (audioCtx && musicGain) {
+      musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      musicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+    }
+    updateMusicBtn();
+  }
+
+  musicBtn.onclick = (e) => {
+    e.stopPropagation();
+    if (musicPlaying) {
+      userMuted = true;
+      stopMusic();
+    } else {
+      userMuted = false;
+      startMusic();
+    }
+  };
+
+  // Automatické spuštění koledy při prvním dotyku kdekoliv na stránce
+  ["pointerdown", "keydown"].forEach(ev => {
+    window.addEventListener(ev, (e) => {
+      if (e.target === musicBtn) return;
+      if (!musicPlaying && !userMuted) startMusic();
+    }, { passive: true });
+  });
 
   // --- Padající sníh (pozadí) ---
   (function initSnow() {
@@ -588,7 +782,7 @@
   const app = document.getElementById("app");
   function triggerCardAnim(cls) {
     app.classList.remove("shake", "tick-pulse");
-    void app.offsetWidth; // reset animace
+    void app.offsetWidth;
     app.classList.add(cls);
   }
   function showMsg(el, type, html) {
@@ -618,7 +812,7 @@
       <div class="riddle">${riddleHtml}</div>
       <div class="input-row">
         <input type="text" id="ans" placeholder="Zadej tajné heslo…" autocomplete="off" />
-        <button id="btn">Ověřit</button>
+        <button class="btn-primary" id="btn">Ověřit</button>
       </div>
       <div class="msg" id="msg"></div>
       <div class="reward" id="reward">
@@ -682,7 +876,7 @@
       <div class="riddle">„S tečkou se koukej do tmy.“</div>
       <div class="input-row">
         <input type="text" id="ans" placeholder="Co se ukázalo ve tmě?" autocomplete="off" />
-        <button id="btn">Odemknout</button>
+        <button class="btn-primary" id="btn">Odemknout</button>
       </div>
       <div class="msg" id="msg"></div>
       <div class="reward" id="reward">
@@ -722,7 +916,7 @@
       <p>Jste jen krok od dárků! Zadejte dohromady všechny <strong>4 dílky kódu</strong>, seřazené podle pravidla z falešného dárku.</p>
       <div class="input-row">
         <input type="text" id="ans" placeholder="Zadej finální kód…" autocomplete="off" />
-        <button id="btn">Otevřít</button>
+        <button class="btn-primary" id="btn">Otevřít</button>
       </div>
       <div class="msg" id="msg"></div>
       <div class="reward" id="reward">
@@ -762,7 +956,7 @@
     document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
   }
 
-  // --- Testovací přepínač jen pro přípravu ---
+  // --- Testovací přepínač ---
   if (isDevMode) {
     const bar = document.getElementById("devBar");
     bar.style.display = "flex";
