@@ -323,7 +323,7 @@
       gap: 6px;
     }
     .photo-wrap {
-      margin: 8px 0 12px;
+      margin: 8px 0 0;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid var(--gold);
@@ -473,12 +473,11 @@
       stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí."
     },
 
-    // 4. FINÁLNÍ TREZOR (?4) – 2 FOTKY: hracky.jpg (trezor s klíčem) + sklep.jpg (dárky)
+    // 4. FINÁLNÍ TREZOR (?4) – 2 FOTKY: hracky.jpg + sklep.jpg
     krok4: {
       finalniKod: "5937",
       fotkaTrezor: "hracky.jpg",
-      fotkaSkryse: "sklep.jpg",
-      napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…"
+      fotkaSkryse: "sklep.jpg"
     }
   };
 
@@ -920,21 +919,20 @@
           <strong>🎉 Trezor odemčen! Mise je skoro u konce!</strong>
 
           <div class="final-step">
-            <div class="final-step-title">1. Tady najdete 3D trezůrek s klíčem od sklepa:</div>
+            <div class="final-step-title">Tady najdete trezor</div>
             <div class="photo-wrap">
-              <img src="${CONFIG.krok4.fotkaTrezor}" alt="Skrýš 3D trezůrku s klíčem"
+              <img src="${CONFIG.krok4.fotkaTrezor}" alt="Tady najdete trezor"
                    onerror="this.style.display='none'; document.getElementById('fallbackTrezor').style.display='block';" />
               <div class="photo-fallback" id="fallbackTrezor" style="display:none;">
                 📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaTrezor}</strong>, až ji nahraješ do repozitáře vedle index.html.
               </div>
             </div>
-            <div class="riddle" style="margin:8px 0 0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
           </div>
 
           <div class="final-step">
-            <div class="final-step-title">2. A tady ve sklepě na vás čekají dárky:</div>
-            <div class="photo-wrap" style="margin-bottom:0;">
-              <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
+            <div class="final-step-title">Tady čekají dárečky</div>
+            <div class="photo-wrap">
+              <img src="${CONFIG.krok4.fotkaSkryse}" alt="Tady čekají dárečky"
                    onerror="this.style.display='none'; document.getElementById('fallbackSklep').style.display='block';" />
               <div class="photo-fallback" id="fallbackSklep" style="display:none;">
                 📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do repozitáře vedle index.html.
