@@ -177,48 +177,43 @@
       animation: lineReveal 0.6s ease forwards;
     }
 
-    .cipher-box {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(232, 196, 94, 0.45);
-      border-radius: 10px;
-      padding: 14px 12px;
-      margin: 14px 0;
-      text-align: center;
+    /* Retro displej pro Nokia SMS šifru */
+    .nokia-screen {
+      background: linear-gradient(180deg, #8aa37a 0%, #7d966d 100%);
+      color: #142010;
+      border: 4px solid #2b3430;
+      border-radius: 12px;
+      padding: 14px 14px 16px;
+      margin: 16px 0;
       font-family: "Courier New", Consolas, monospace;
-      font-size: 1.12rem;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .nokia-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #ffe28a;
-      word-spacing: 0.35em;
+      border-bottom: 1.5px solid rgba(20, 32, 16, 0.35);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
-
-    .vig-wrap {
-      display: none;
-      margin-top: 12px;
-      overflow-x: auto;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 8px;
+    .sms-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px 14px;
     }
-    .vig-wrap.show { display: block; animation: fadeIn 0.25s ease; }
-    .vig-table {
-      border-collapse: collapse;
-      font-family: "Courier New", Consolas, monospace;
-      font-size: 0.66rem;
-      line-height: 1.15;
-      color: #d8e5df;
-      margin: 0 auto;
-    }
-    .vig-table th, .vig-table td {
-      padding: 2px 3px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-    .vig-table th {
-      background: rgba(232, 196, 94, 0.22);
-      color: var(--gold);
-      font-weight: 700;
+    .sms-word {
+      background: rgba(20, 32, 16, 0.11);
+      border: 1px solid rgba(20, 32, 16, 0.22);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
     }
 
     .input-row {
@@ -258,24 +253,6 @@
     .btn-primary:hover { filter: brightness(1.06); }
     .btn-primary:active { transform: scale(0.96); }
     .btn-full { width: 100%; margin-top: 14px; }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      width: 100%;
-      margin-top: 12px;
-      padding: 9px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn-secondary:hover {
-      border-color: rgba(232, 196, 94, 0.45);
-      color: var(--text);
-    }
 
     .msg {
       margin-top: 14px;
@@ -457,18 +434,22 @@
       nadpis: "Ale ne… sladká návnada!"
     },
 
-    // 3. SPRÁVNÝ QR KÓD (?3) – 3A Super → 3B Vigenère → 3C Projektor SNÍH
+    // 3. SPRÁVNÝ QR KÓD (?3) – 3A Super → 3B Nokia SMS → 3C Projektor SNÍH
     krok3: {
       superNadpis: "Super! Správná cesta!",
       superText: "Nenechali jste se nachytat na sladkou návnadu. Druhý dílek finálního kódu je váš!",
       dilek2: "Dílek #2: 3",
 
-      vigenereKlic: "HVEZDA",
-      vigenerePlaintext: "ZA ZRCADLEM NA CHODBE DILEK DEVET",
-      vigenereHadankaKlice: "Třpytím se na špičce stromu a kdysi jsem dovedla tři mudrce až k cíli. (6 písmen, bez háčků a čárek)",
-      vigenereOdpovedi: ["9", "devet", "dilek9", "dilekdevet", "zazrcadlemnachodbedilekdevet"],
-      dilek3: "Dílek #3: 9",
-      stopaProjektor: "Na chodbě za zrcadlem na vás čeká stínový projektor! (Pokud chybí čtverce, nakoukněte na chodbě pod čepici.)",
+      // Zpráva: ZA ZRCADLEM NA CHODBE A POD CEPICI
+      nokiaSlova: [
+        "9999-2",
+        "9999-777-222-2-3-555-33-6",
+        "66-2",
+        "222-44-666-3-22-33",
+        "2",
+        "7-666-3",
+        "222-33-7-444-222-444"
+      ],
 
       hesloProjektor: "sníh",
       dilek4: "Dílek #4: 5",
@@ -691,33 +672,6 @@
     return (str || "").toString().trim().toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
   }
-  function vigenereEncrypt(text, key) {
-    const k = key.toUpperCase().replace(/[^A-Z]/g, "");
-    let ki = 0, out = "";
-    for (const ch of text.toUpperCase()) {
-      const code = ch.charCodeAt(0);
-      if (code >= 65 && code <= 90) {
-        const shift = k.charCodeAt(ki % k.length) - 65;
-        out += String.fromCharCode(((code - 65 + shift) % 26) + 65);
-        ki++;
-      } else {
-        out += ch;
-      }
-    }
-    return out;
-  }
-  function buildVigenereTableHtml() {
-    const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    let html = `<table class="vig-table"><thead><tr><th></th>`;
-    for (let c = 0; c < 26; c++) html += `<th>${A[c]}</th>`;
-    html += `</tr></thead><tbody>`;
-    for (let r = 0; r < 26; r++) {
-      html += `<tr><th>${A[r]}</th>`;
-      for (let c = 0; c < 26; c++) html += `<td>${A[(r + c) % 26]}</td>`;
-      html += `</tr>`;
-    }
-    return html + `</tbody></table>`;
-  }
 
   const app = document.getElementById("app");
   function triggerCardAnim(cls) {
@@ -760,7 +714,7 @@
     const items = [
       ["1", "QR #1 Start"],
       ["2", "QR #2 Slepka"],
-      ["3", "QR #3 Super→Šifra→Panel"],
+      ["3", "QR #3 Super→Nokia→Panel"],
       ["4", "QR #4 Finále"]
     ];
     bar.innerHTML = items.map(([k, lbl]) =>
@@ -838,7 +792,7 @@
       `;
     }
 
-    // ==================== QR #3: 3A SUPER → 3B VIGENÈRE → 3C PROJEKTOR ====================
+    // ==================== QR #3: 3A SUPER → 3B NOKIA SMS → 3C PROJEKTOR ====================
     else if (page === "3") {
       const step = subStep || "3a";
 
@@ -855,7 +809,7 @@
           <div style="text-align:center;">
             <span class="piece-box">${CONFIG.krok3.dilek2}</span>
           </div>
-          <p class="muted" style="text-align:center; margin-top:4px;">Poznamenejte si dílek a pojďme rozluštit šifru, která vás zavede dál.</p>
+          <p class="muted" style="text-align:center; margin-top:4px;">Poznamenejte si dílek a pojďme rozluštit zprávu, která vás zavede dál.</p>
           <button class="btn-primary btn-full" id="goCipher">Pokračovat k další šifře →</button>
         `;
         launchSparkles();
@@ -866,54 +820,27 @@
       }
 
       else if (step === "3b") {
-        const encrypted = vigenereEncrypt(CONFIG.krok3.vigenerePlaintext, CONFIG.krok3.vigenereKlic);
+        const wordsHtml = CONFIG.krok3.nokiaSlova
+          .map(w => `<span class="sms-word">${w}</span>`)
+          .join("");
+
         app.innerHTML = `
           <div class="top-row">
-            <span class="badge">Krok 4 • Vigenèrova šifra</span>
-            <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Zašifrováno</span></span>
+            <span class="badge">Krok 4 • Zpráva z minulosti</span>
+            <span class="status-pill open"><span class="dot"></span>1 nová SMS</span>
           </div>
-          <h1>📜 Tajný protokol</h1>
-          <p>Následující zpráva ukrývá <strong>třetí dílek kódu</strong> i místo, kde najdete další rekvizitu. Nejdřív ale musíte uhodnout <strong>klíčové slovo</strong> pro Vigenèrovu tabulku:</p>
-          <div class="riddle" style="margin:12px 0;">${CONFIG.krok3.vigenereHadankaKlice}</div>
-          <div class="cipher-box">${encrypted}</div>
-          <div class="input-row">
-            <input type="text" id="ans" placeholder="Zadej rozluštěný 3. dílek…" autocomplete="off" />
-            <button class="btn-primary" id="btn">Ověřit</button>
+          <h1>📱 Zachycená zpráva</h1>
+          <p>Ze staré éry tlačítek k vám dorazila zašifrovaná zpráva. Rozluštěte ji a vydejte se na uvedená místa:</p>
+          <div class="nokia-screen">
+            <div class="nokia-bar">
+              <span>📶 NOKIA 3310</span>
+              <span>ROK 2001</span>
+            </div>
+            <div class="sms-words">${wordsHtml}</div>
           </div>
-          <div class="msg" id="msg"></div>
-          <div class="reward" id="reward">
-            <strong>✅ Šifra prolomena!</strong>
-            <div><span class="piece-box">${CONFIG.krok3.dilek3}</span></div>
-            <p style="margin-bottom:8px;">${CONFIG.krok3.stopaProjektor}</p>
-            <button class="btn-primary btn-full" id="goPanel">Přejít na temný ovládací panel →</button>
-          </div>
-          <button class="btn-secondary" id="tableBtn">📋 Zobrazit / skrýt Vigenèrovu tabulku</button>
-          <div class="vig-wrap" id="vigWrap">${buildVigenereTableHtml()}</div>
+          <p class="muted" style="text-align:center; margin-bottom:6px;">Až na uvedených místech posbíráte vše potřebné, přejděte na temný ovládací panel:</p>
+          <button class="btn-primary btn-full" id="goPanel">Přejít na temný ovládací panel →</button>
         `;
-
-        const check = () => {
-          const val = norm(document.getElementById("ans").value);
-          const msg = document.getElementById("msg");
-          if (!val) return;
-          const ok = CONFIG.krok3.vigenereOdpovedi.map(norm).includes(val);
-          if (ok) {
-            msg.className = "msg";
-            app.classList.add("unlocked");
-            document.getElementById("statusPill").classList.add("open");
-            document.getElementById("statusText").textContent = "Prolomeno";
-            document.getElementById("reward").classList.add("show");
-            sfxSuccess(); launchSparkles();
-          } else if (val === norm(CONFIG.krok3.vigenereKlic)) {
-            triggerCardAnim("tick-pulse"); sfxTickTak();
-            showMsg(msg, "warn", "⭐ Klíčové slovo máš správně! Teď pomocí něj rozlušti zašifrovanou zprávu a zadej nalezený dílek.");
-          } else {
-            triggerCardAnim("shake"); sfxError();
-            showMsg(msg, "error", "To ještě není správně rozluštěný dílek. Zkontroluj tabulku a klíčové slovo.");
-          }
-        };
-        document.getElementById("btn").onclick = check;
-        document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-        document.getElementById("tableBtn").onclick = () => document.getElementById("vigWrap").classList.toggle("show");
         document.getElementById("goPanel").onclick = () => renderApp("3", "3c");
       }
 
