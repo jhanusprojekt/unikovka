@@ -28,7 +28,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 58px 14px 80px;
+      padding: 20px 14px 80px;
       line-height: 1.55;
       overflow-x: hidden;
     }
@@ -50,38 +50,9 @@
       z-index: 100;
     }
 
-    /* Plovoucí tlačítko hudby */
-    .music-btn {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 50;
-      background: rgba(16, 32, 27, 0.88);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      transition: all 0.2s ease;
-    }
-    .music-btn:hover { border-color: var(--gold); filter: brightness(1.1); }
-    .music-btn.playing {
-      background: rgba(232, 196, 94, 0.16);
-      border-color: rgba(232, 196, 94, 0.7);
-      color: #fff3c9;
-    }
-
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--card);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -92,7 +63,7 @@
       position: relative;
       overflow: hidden;
       z-index: 2;
-      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .card::before {
@@ -206,6 +177,50 @@
       animation: lineReveal 0.6s ease forwards;
     }
 
+    .cipher-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(232, 196, 94, 0.45);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 14px 0;
+      text-align: center;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffe28a;
+      word-spacing: 0.35em;
+    }
+
+    .vig-wrap {
+      display: none;
+      margin-top: 12px;
+      overflow-x: auto;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .vig-wrap.show { display: block; animation: fadeIn 0.25s ease; }
+    .vig-table {
+      border-collapse: collapse;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 0.66rem;
+      line-height: 1.15;
+      color: #d8e5df;
+      margin: 0 auto;
+    }
+    .vig-table th, .vig-table td {
+      padding: 2px 3px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .vig-table th {
+      background: rgba(232, 196, 94, 0.22);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
     .input-row {
       display: flex;
       gap: 8px;
@@ -242,6 +257,7 @@
     }
     .btn-primary:hover { filter: brightness(1.06); }
     .btn-primary:active { transform: scale(0.96); }
+    .btn-full { width: 100%; margin-top: 14px; }
 
     .btn-hint {
       background: transparent;
@@ -249,7 +265,7 @@
       border: 1px dashed rgba(255, 255, 255, 0.2);
       border-radius: 10px;
       width: 100%;
-      margin-top: 16px;
+      margin-top: 12px;
       padding: 9px;
       font-size: 0.88rem;
       font-weight: 500;
@@ -304,7 +320,7 @@
       box-shadow: 0 0 18px rgba(232, 196, 94, 0.22);
     }
     .clue-quote {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: #fff;
       background: rgba(0, 0, 0, 0.35);
@@ -324,9 +340,14 @@
     }
     .photo-wrap img { width: 100%; display: block; }
     .photo-fallback { padding: 28px 14px; color: var(--muted); font-size: 0.9rem; }
-    .deadend-icon { font-size: 2.8rem; text-align: center; margin: 4px 0 10px; }
+    .big-emoji {
+      font-size: 3.1rem;
+      text-align: center;
+      margin: 6px 0 12px;
+      animation: rewardPop 0.6s ease both;
+    }
 
-    /* Testovací lišta */
+    /* Testovací lišta (SPA – nepřeruší hudbu) */
     .dev-bar {
       position: fixed;
       bottom: 0;
@@ -341,19 +362,23 @@
       flex-wrap: wrap;
       z-index: 99;
     }
-    .dev-bar a {
+    .dev-bar button {
       color: var(--text);
-      text-decoration: none;
       font-size: 0.82rem;
       padding: 6px 10px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
     }
-    .dev-bar a.active { background: var(--gold); color: #111; font-weight: 700; }
+    .dev-bar button.active {
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+    }
 
     @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes shimmerBar {
@@ -372,8 +397,8 @@
       to   { opacity: 1; transform: translateY(0); }
     }
     @keyframes rewardPop {
-      0%   { opacity: 0; transform: scale(0.92) translateY(10px); }
-      65%  { opacity: 1; transform: scale(1.02) translateY(0); }
+      0%   { opacity: 0; transform: scale(0.9) translateY(10px); }
+      65%  { opacity: 1; transform: scale(1.03) translateY(0); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes shakeAnim {
@@ -401,18 +426,15 @@
 
 <canvas id="snowCanvas"></canvas>
 <canvas id="fxCanvas"></canvas>
-<button class="music-btn" id="musicBtn" type="button">🎵 Zapnout koledu</button>
 <main class="card" id="app"></main>
 <nav class="dev-bar" id="devBar" style="display:none;"></nav>
 
 <script>
   // =====================================================================
-  // HLAVNÍ NASTAVENÍ HRY – zde můžeš kdykoliv měnit texty, hesla i hudbu
+  // HLAVNÍ NASTAVENÍ HRY
   // =====================================================================
   const CONFIG = {
-    // Volitelně vlastní MP3 (nahraj do repozitáře např. "koleda.mp3").
-    // Pokud zůstane prázdné "", hraje vestavěná vánoční hrací skříňka (Tichá noc).
-    hudbaMp3: "",
+    hudbaMp3: "", // Volitelně název vlastní MP3 v repozitáři (prázdné = hrací skříňka Tichá noc)
 
     // 1. START (?1)
     krok1: {
@@ -432,19 +454,32 @@
       napoveda: "Odpověď na hádanku není heslo do mobilu – jdi se na ten předmět v bytě podívat pěkně zblízka!"
     },
 
-    // 2. SLEPÁ ULIČKA (?2)
+    // 2. SLEPÁ ULIČKA (?2) – minimalistická verze
     krok2: {
-      nadpis: "Ale ne… sladká návnada!",
-      text: "Nalétli jste na jednodušší cestu ze stolní hry. Tady žádné dárky ani další dílek kódu nejsou.",
-      rada: "Vraťte se zpátky k papírům a mřížce – ten druhý list nebyl ve hře náhodou. Někdy stačí změnit úhel pohledu."
+      nadpis: "Ale ne… sladká návnada!"
     },
 
-    // 3. CHODBA – STÍNOVÝ PROJEKTOR (?3)
+    // 3. SPRÁVNÝ QR KÓD (?3) – 3 plynulé obrazovky: Super! → Vigenère → Projektor SNÍH
     krok3: {
-      heslo: "sníh",
+      // 3A: Pochvala
+      superNadpis: "Super! Správná cesta!",
+      superText: "Nenechali jste se nachytat na sladkou návnadu. Druhý dílek finálního kódu je váš!",
+      dilek2: "Dílek #2: 3",
+
+      // 3B: Vigenèrova šifra (odkaz na chodbu za zrcadlo + Dílek #3)
+      vigenereKlic: "HVEZDA",
+      vigenerePlaintext: "ZA ZRCADLEM NA CHODBE DILEK DEVET",
+      vigenereHadankaKlice: "Třpytím se na špičce stromu a kdysi jsem dovedla tři mudrce až k cíli. (6 písmen, bez háčků a čárek)",
+      vigenereOdpovedi: ["9", "devet", "zazrcadlemnachodbedilekdevet"],
+      dilek3: "Dílek #3: 9",
+      stopaProjektor: "Na chodbě za zrcadlem na vás čeká stínový projektor! (Pokud chybí čtverce, nakoukněte na chodbě pod čepici.)",
+      napovedaVigenere: "Klíčové slovo pro Vigenèrovu tabulku je HVEZDA. Řádek = písmeno klíče (H, V, E, Z, D, A stále dokola), v řádku najdi písmeno šifry a nahoře odečti pravé písmeno.",
+
+      // 3C: Temný ovládací panel – Světlo a stín
+      hesloProjektor: "sníh",
       dilek4: "Dílek #4: 5",
       stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí.",
-      napoveda: "Zhasněte světlo, poskládejte všechny tři čtverce od nejmenšího okna k největšímu a pamatujte: s tečkou se koukej do tmy (tečka nahoře, směrem ke zdi). Pak zezadu posviťte baterkou mobilu."
+      napovedaProjektor: "Zhasněte světlo, poskládejte všechny tři čtverce od nejmenšího okna k největšímu a pamatujte: s tečkou se koukej do tmy (tečka nahoře, směrem ke zdi). Pak zezadu posviťte baterkou mobilu."
     },
 
     // 4. FINÁLNÍ TREZOR (?4)
@@ -457,9 +492,13 @@
     }
   };
 
-  // --- Audio jádro (SFX + koleda v pozadí) ---
+  // --- Nepřetržité audio (bez možnosti vypnutí) ---
   let audioCtx = null;
   let musicGain = null;
+  let musicPlaying = false;
+  let noteTimer = null;
+  let mp3Audio = null;
+  let noteIdx = parseInt(localStorage.getItem("vp_note_idx") || "0", 10) || 0;
 
   function getAudio() {
     try {
@@ -508,73 +547,43 @@
     });
   }
 
-  // --- Vánoční koleda v pozadí: Tichá noc (hrací skříňka) nebo vlastní MP3 ---
   const NOTES = {
     F3: 174.61, G3: 196.00,
     C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
     C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46
   };
-  // [melodie, doprovod, délka v osminkách]
   const SILENT_NIGHT = [
-    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
-    ["E4", ["C4", "G3"], 6],
-    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
-    ["E4", ["C4", "G3"], 6],
-    ["D5", ["G3", "D4"], 4], ["D5", null, 2],
-    ["B4", ["G3", "D4"], 6],
-    ["C5", ["C4", "E4"], 4], ["C5", null, 2],
-    ["G4", ["C4", "E4"], 6],
-    ["A4", ["F3", "C4"], 4], ["A4", null, 2],
-    ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
-    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
-    ["E4", ["C4", "G3"], 6],
-    ["A4", ["F3", "C4"], 4], ["A4", null, 2],
-    ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
-    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2],
-    ["E4", ["C4", "G3"], 6],
-    ["D5", ["G3", "D4"], 4], ["D5", null, 2],
-    ["F5", ["G3", "D4"], 3], ["D5", null, 1], ["B4", null, 2],
-    ["C5", ["C4", "E4"], 6],
-    ["E5", ["C4", "G4"], 6],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2], ["E4", ["C4", "G3"], 6],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2], ["E4", ["C4", "G3"], 6],
+    ["D5", ["G3", "D4"], 4], ["D5", null, 2], ["B4", ["G3", "D4"], 6],
+    ["C5", ["C4", "E4"], 4], ["C5", null, 2], ["G4", ["C4", "E4"], 6],
+    ["A4", ["F3", "C4"], 4], ["A4", null, 2], ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2], ["E4", ["C4", "G3"], 6],
+    ["A4", ["F3", "C4"], 4], ["A4", null, 2], ["C5", ["F3", "C4"], 3], ["B4", null, 1], ["A4", null, 2],
+    ["G4", ["C4", "E4"], 3], ["A4", null, 1], ["G4", null, 2], ["E4", ["C4", "G3"], 6],
+    ["D5", ["G3", "D4"], 4], ["D5", null, 2], ["F5", ["G3", "D4"], 3], ["D5", null, 1], ["B4", null, 2],
+    ["C5", ["C4", "E4"], 6], ["E5", ["C4", "G4"], 6],
     ["C5", ["C4", "E4"], 2], ["G4", null, 2], ["E4", null, 2],
-    ["G4", ["G3", "D4"], 3], ["F4", null, 1], ["D4", null, 2],
-    ["C4", ["C4", "E4"], 6],
+    ["G4", ["G3", "D4"], 3], ["F4", null, 1], ["D4", null, 2], ["C4", ["C4", "E4"], 6],
     [null, null, 4]
   ];
 
-  const musicBtn = document.getElementById("musicBtn");
-  let musicPlaying = false;
-  let userMuted = false;
-  let noteIdx = 0;
-  let noteTimer = null;
-  let mp3Audio = null;
-
   function playMusicBoxTone(freq, durSec, vol) {
     const ctx = getAudio();
-    if (!ctx || !musicGain) return;
+    if (!ctx || !musicGain || ctx.state !== "running") return;
     const now = ctx.currentTime;
-
-    // Základní teplý tón + jemná cinkavá oktáva (efekt hrací skříňky)
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const g1 = ctx.createGain();
-    const g2 = ctx.createGain();
-
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(freq, now);
+    const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+    const g1 = ctx.createGain(), g2 = ctx.createGain();
+    osc1.type = "sine"; osc1.frequency.setValueAtTime(freq, now);
     g1.gain.setValueAtTime(0.0001, now);
     g1.gain.linearRampToValueAtTime(vol, now + 0.025);
     g1.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.15);
-
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(freq * 2, now);
+    osc2.type = "triangle"; osc2.frequency.setValueAtTime(freq * 2, now);
     g2.gain.setValueAtTime(0.0001, now);
     g2.gain.linearRampToValueAtTime(vol * 0.18, now + 0.015);
     g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(durSec * 0.55, 0.5));
-
     osc1.connect(g1); g1.connect(musicGain);
     osc2.connect(g2); g2.connect(musicGain);
-
     osc1.start(now); osc2.start(now);
     osc1.stop(now + durSec * 1.2 + 0.05);
     osc2.stop(now + Math.min(durSec * 0.6, 0.55) + 0.05);
@@ -582,88 +591,43 @@
 
   function stepMelody() {
     if (!musicPlaying) return;
+    noteIdx = noteIdx % SILENT_NIGHT.length;
     const [mel, chord, units] = SILENT_NIGHT[noteIdx];
-    const stepMs = units * 330; // klidné sváteční tempo
+    const stepMs = units * 330;
     const durSec = (stepMs / 1000) * 1.1;
-
-    if (mel && NOTES[mel]) {
-      playMusicBoxTone(NOTES[mel], durSec, 0.048);
-    }
-    if (chord) {
-      chord.forEach(n => {
-        if (NOTES[n]) playMusicBoxTone(NOTES[n], durSec * 1.3, 0.014);
-      });
-    }
-
+    if (mel && NOTES[mel]) playMusicBoxTone(NOTES[mel], durSec, 0.048);
+    if (chord) chord.forEach(n => NOTES[n] && playMusicBoxTone(NOTES[n], durSec * 1.3, 0.014));
     noteIdx = (noteIdx + 1) % SILENT_NIGHT.length;
+    try { localStorage.setItem("vp_note_idx", String(noteIdx)); } catch {}
     noteTimer = setTimeout(stepMelody, stepMs);
   }
 
-  function updateMusicBtn() {
-    if (musicPlaying) {
-      musicBtn.classList.add("playing");
-      musicBtn.textContent = "🔊 Koleda hraje";
-    } else {
-      musicBtn.classList.remove("playing");
-      musicBtn.textContent = userMuted ? "🔇 Ztlumeno" : "🎵 Zapnout koledu";
-    }
-  }
-
-  function startMusic() {
-    if (musicPlaying) return;
+  function ensureMusicRunning() {
     if (CONFIG.hudbaMp3) {
       if (!mp3Audio) {
         mp3Audio = new Audio(CONFIG.hudbaMp3);
         mp3Audio.loop = true;
         mp3Audio.volume = 0.28;
       }
-      mp3Audio.play().then(() => {
-        musicPlaying = true;
-        updateMusicBtn();
-      }).catch(() => {});
-    } else {
-      const ctx = getAudio();
-      if (!ctx) return;
-      musicGain.gain.cancelScheduledValues(ctx.currentTime);
-      musicGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.08);
+      if (mp3Audio.paused) mp3Audio.play().catch(() => {});
+      return;
+    }
+    const ctx = getAudio();
+    if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (!musicPlaying) {
       musicPlaying = true;
-      updateMusicBtn();
       stepMelody();
     }
   }
 
-  function stopMusic() {
-    musicPlaying = false;
-    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
-    if (mp3Audio) {
-      mp3Audio.pause();
-    } else if (audioCtx && musicGain) {
-      musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      musicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
-    }
-    updateMusicBtn();
-  }
-
-  musicBtn.onclick = (e) => {
-    e.stopPropagation();
-    if (musicPlaying) {
-      userMuted = true;
-      stopMusic();
-    } else {
-      userMuted = false;
-      startMusic();
-    }
-  };
-
-  // Automatické spuštění koledy při prvním dotyku kdekoliv na stránce
-  ["pointerdown", "keydown"].forEach(ev => {
-    window.addEventListener(ev, (e) => {
-      if (e.target === musicBtn) return;
-      if (!musicPlaying && !userMuted) startMusic();
-    }, { passive: true });
+  // Okamžitý pokus + spolehlivé spuštění při prvním dotyku / kliknutí / stisku klávesy
+  ensureMusicRunning();
+  ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+    window.addEventListener(ev, ensureMusicRunning, { passive: true });
   });
 
-  // --- Padající sníh (pozadí) ---
+  // --- Padající sníh ---
   (function initSnow() {
     const c = document.getElementById("snowCanvas");
     const ctx = c.getContext("2d");
@@ -673,110 +637,95 @@
       h = c.height = window.innerHeight;
       const count = Math.min(75, Math.floor((w * h) / 14000));
       flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2.4 + 0.8,
-        vy: Math.random() * 0.85 + 0.35,
-        vx: (Math.random() - 0.5) * 0.4,
-        a: Math.random() * 0.55 + 0.25,
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2.4 + 0.8, vy: Math.random() * 0.85 + 0.35,
+        vx: (Math.random() - 0.5) * 0.4, a: Math.random() * 0.55 + 0.25,
         phase: Math.random() * Math.PI * 2
       }));
     }
     window.addEventListener("resize", resize);
     resize();
-
     function draw() {
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        f.phase += 0.012;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.3;
+        f.phase += 0.012; f.y += f.vy; f.x += f.vx + Math.sin(f.phase) * 0.3;
         if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
         if (f.x > w + 5) f.x = -5;
         if (f.x < -5) f.x = w + 5;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`; ctx.fill();
       }
       requestAnimationFrame(draw);
     }
     draw();
   })();
 
-  // --- Slavnostní zlaté jiskry / konfety při odemčení ---
+  // --- Zlaté konfety ---
   const fxCanvas = document.getElementById("fxCanvas");
   const fxCtx = fxCanvas.getContext("2d");
-  let particles = [];
-  let fxRunning = false;
-
-  function resizeFx() {
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
-  }
+  let particles = [], fxRunning = false;
+  function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
   window.addEventListener("resize", resizeFx);
   resizeFx();
 
   function launchSparkles() {
     const colors = ["#f3d478", "#e8c45e", "#ffffff", "#2fb674", "#e05252"];
-    const cx = fxCanvas.width / 2;
-    const cy = fxCanvas.height * 0.42;
+    const cx = fxCanvas.width / 2, cy = fxCanvas.height * 0.4;
     for (let i = 0; i < 85; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 7 + 2.5;
+      const angle = Math.random() * Math.PI * 2, speed = Math.random() * 7 + 2.5;
       particles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.2,
-        size: Math.random() * 5 + 3,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 1,
-        rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 0.25
+        x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.2,
+        size: Math.random() * 5 + 3, color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1, rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.25
       });
     }
-    if (!fxRunning) {
-      fxRunning = true;
-      animateFx();
-    }
+    if (!fxRunning) { fxRunning = true; animateFx(); }
   }
-
   function animateFx() {
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     particles = particles.filter(p => p.life > 0.02);
     for (const p of particles) {
-      p.vy += 0.14;
-      p.vx *= 0.985;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vrot;
-      p.life -= 0.015;
-      fxCtx.save();
-      fxCtx.globalAlpha = Math.max(0, p.life);
-      fxCtx.translate(p.x, p.y);
-      fxCtx.rotate(p.rot);
-      fxCtx.fillStyle = p.color;
-      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      p.vy += 0.14; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.life -= 0.015;
+      fxCtx.save(); fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color; fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
       fxCtx.restore();
     }
-    if (particles.length > 0) {
-      requestAnimationFrame(animateFx);
-    } else {
-      fxRunning = false;
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-    }
+    if (particles.length > 0) requestAnimationFrame(animateFx);
+    else { fxRunning = false; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
   }
 
   // --- Pomocné funkce ---
   function norm(str) {
-    return (str || "")
-      .toString()
-      .trim()
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[\s\-_]+/g, "");
+    return (str || "").toString().trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  }
+  function vigenereEncrypt(text, key) {
+    const k = key.toUpperCase().replace(/[^A-Z]/g, "");
+    let ki = 0, out = "";
+    for (const ch of text.toUpperCase()) {
+      const code = ch.charCodeAt(0);
+      if (code >= 65 && code <= 90) {
+        const shift = k.charCodeAt(ki % k.length) - 65;
+        out += String.fromCharCode(((code - 65 + shift) % 26) + 65);
+        ki++;
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+  function buildVigenereTableHtml() {
+    const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let html = `<table class="vig-table"><thead><tr><th></th>`;
+    for (let c = 0; c < 26; c++) html += `<th>${A[c]}</th>`;
+    html += `</tr></thead><tbody>`;
+    for (let r = 0; r < 26; r++) {
+      html += `<tr><th>${A[r]}</th>`;
+      for (let c = 0; c < 26; c++) html += `<td>${A[(r + c) % 26]}</td>`;
+      html += `</tr>`;
+    }
+    return html + `</tbody></table>`;
   }
 
   const app = document.getElementById("app");
@@ -790,181 +739,297 @@
     el.innerHTML = html;
   }
 
-  // --- Zjištění aktuální obrazovky z URL (?1, ?2, ?3, ?4) ---
-  const search = window.location.search.replace("?", "").split("&")[0];
-  const isDevMode = !["1", "2", "3", "4"].includes(search) || window.location.search.includes("test");
-  const page = ["1", "2", "3", "4"].includes(search) ? search : "1";
-
-  // --- VYKRESLENÍ JEDNOTLIVÝCH OBRAZOVEK ---
-  if (page === "1") {
-    const riddleHtml = CONFIG.krok1.hadankaRadky
-      .map((r, i) => `<span class="riddle-line" style="animation-delay:${0.18 + i * 0.16}s">${r}</span>`)
-      .join("") +
-      `<span class="riddle-question" style="animation-delay:${0.25 + CONFIG.krok1.hadankaRadky.length * 0.16}s">${CONFIG.krok1.hadankaOtazka}</span>`;
-
-    app.innerHTML = `
-      <div class="top-row">
-        <span class="badge">Krok 1 • Start mise</span>
-        <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Systém uzamčen</span></span>
-      </div>
-      <h1>🎄 Vánoční protokol aktivován</h1>
-      <p>Bezpečnostní systém zamkl všechny dárky na tajné místo. Pokud je chcete získat zpět, musíte projít celou sérií úkolů a posbírat <strong>4 dílky finálního kódu</strong>.</p>
-      <div class="riddle">${riddleHtml}</div>
-      <div class="input-row">
-        <input type="text" id="ans" placeholder="Zadej tajné heslo…" autocomplete="off" />
-        <button class="btn-primary" id="btn">Ověřit</button>
-      </div>
-      <div class="msg" id="msg"></div>
-      <div class="reward" id="reward">
-        <strong>✅ Správně! První zámek povolil.</strong>
-        <div><span class="piece-box">${CONFIG.krok1.dilek1}</span></div>
-        <p class="muted" style="margin-bottom:6px;">Pečlivě si dílek poznamenej. Vaše další stopa zní:</p>
-        <div class="clue-quote">${CONFIG.krok1.stopaKuchyne}</div>
-      </div>
-      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-      <div class="msg hint" id="hintBox">${CONFIG.krok1.napoveda}</div>
-    `;
-
-    const check = () => {
-      const val = norm(document.getElementById("ans").value);
-      const msg = document.getElementById("msg");
-      if (!val) return;
-
-      if (val === norm(CONFIG.krok1.heslo)) {
-        msg.className = "msg";
-        app.classList.add("unlocked");
-        const pill = document.getElementById("statusPill");
-        pill.classList.add("open");
-        document.getElementById("statusText").textContent = "Zámek #1 odemčen";
-        document.getElementById("reward").classList.add("show");
-        sfxSuccess();
-        launchSparkles();
-      } else if (CONFIG.krok1.chytakSlova.includes(val)) {
-        triggerCardAnim("tick-pulse");
-        sfxTickTak();
-        showMsg(msg, "warn", `<span class="clock-icon">⏱️</span>${CONFIG.krok1.chytakHlaska}`);
-      } else if (val === norm(CONFIG.krok1.chytakKodTrezoru)) {
-        triggerCardAnim("tick-pulse");
-        sfxTickTak();
-        showMsg(msg, "warn", "🔒 Chytrý postřeh! Tohle číslo ale nepatří sem – dobře si ho zapamatuj, ještě se bude hodit.");
-      } else {
-        triggerCardAnim("shake");
-        sfxError();
-        showMsg(msg, "error", "Tohle heslo nesedí. Zkus to znovu.");
-      }
-    };
-    document.getElementById("btn").onclick = check;
-    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+  // --- SPA směrování (přepínání bez přerušení hudby) ---
+  function getRouteFromUrl() {
+    const raw = window.location.search.replace("?", "");
+    const first = raw.split("&")[0];
+    const isDev = !["1", "2", "3", "4"].includes(first) || raw.includes("test");
+    const page = ["1", "2", "3", "4"].includes(first) ? first : "1";
+    return { page, isDev };
   }
 
-  else if (page === "2") {
-    app.innerHTML = `
-      <span class="badge">Chyba trasy • Slepá ulička</span>
-      <div class="deadend-icon">🪤🎅</div>
-      <h1 style="text-align:center;">${CONFIG.krok2.nadpis}</h1>
-      <p style="text-align:center;">${CONFIG.krok2.text}</p>
-      <div class="riddle" style="font-style:normal; text-align:center;">${CONFIG.krok2.rada}</div>
-    `;
+  let currentState = getRouteFromUrl();
+
+  function navigateTo(pageKey, subStep = null) {
+    currentState.page = pageKey;
+    const suffix = currentState.isDev ? "&test" : "";
+    try { history.pushState({ page: pageKey }, "", `?${pageKey}${suffix}`); } catch {}
+    renderApp(pageKey, subStep);
   }
 
-  else if (page === "3") {
-    app.innerHTML = `
-      <span class="badge">Krok 5 • Světlo a stín</span>
-      <h1>🔦 Temný ovládací panel</h1>
-      <p>Na první pohled jen změť tvarů, ve tmě ale odhalí pravdu. Složte tajemné těleso, zhasněte a posviťte skrz něj světlem.</p>
-      <div class="riddle">„S tečkou se koukej do tmy.“</div>
-      <div class="input-row">
-        <input type="text" id="ans" placeholder="Co se ukázalo ve tmě?" autocomplete="off" />
-        <button class="btn-primary" id="btn">Odemknout</button>
-      </div>
-      <div class="msg" id="msg"></div>
-      <div class="reward" id="reward">
-        <strong>❄️ Panel rozsvícen! Poslední dílek je váš.</strong>
-        <div><span class="piece-box">${CONFIG.krok3.dilek4}</span></div>
-        <p style="margin-bottom:0;">${CONFIG.krok3.stopaKoupelna}</p>
-      </div>
-      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-      <div class="msg hint" id="hintBox">${CONFIG.krok3.napoveda}</div>
-    `;
+  window.addEventListener("popstate", () => {
+    currentState = getRouteFromUrl();
+    renderApp(currentState.page);
+  });
 
-    const check = () => {
-      const val = norm(document.getElementById("ans").value);
-      const msg = document.getElementById("msg");
-      if (!val) return;
-      if (val === norm(CONFIG.krok3.heslo)) {
-        msg.className = "msg";
-        app.classList.add("unlocked");
-        document.getElementById("reward").classList.add("show");
-        sfxSuccess();
-        launchSparkles();
-      } else {
-        triggerCardAnim("shake");
-        sfxError();
-        showMsg(msg, "error", "Tenhle signál panel nepřijal. Zkontrolujte pořadí čtverců a orientaci teček.");
-      }
-    };
-    document.getElementById("btn").onclick = check;
-    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
-  }
-
-  else if (page === "4") {
-    app.innerHTML = `
-      <span class="badge">Finále • Vánoční trezor</span>
-      <h1>🔐 Finální zabezpečení</h1>
-      <p>Jste jen krok od dárků! Zadejte dohromady všechny <strong>4 dílky kódu</strong>, seřazené podle pravidla z falešného dárku.</p>
-      <div class="input-row">
-        <input type="text" id="ans" placeholder="Zadej finální kód…" autocomplete="off" />
-        <button class="btn-primary" id="btn">Otevřít</button>
-      </div>
-      <div class="msg" id="msg"></div>
-      <div class="reward" id="reward">
-        <strong>🎉 Trezor odemčen! Dárky jsou ve sklepě!</strong>
-        <div class="photo-wrap">
-          <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
-               onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';" />
-          <div class="photo-fallback" id="photoFallback" style="display:none;">
-            📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do stejné složky jako index.html.
-          </div>
-        </div>
-        <p><strong>Kde najdete klíč od sklepa?</strong><br>${CONFIG.krok4.polohaTrezurku}</p>
-        <div class="riddle" style="margin-bottom:0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
-      </div>
-      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
-      <div class="msg hint" id="hintBox">${CONFIG.krok4.napovedaWeb}</div>
-    `;
-
-    const check = () => {
-      const val = norm(document.getElementById("ans").value);
-      const msg = document.getElementById("msg");
-      if (!val) return;
-      if (val === norm(CONFIG.krok4.finalniKod)) {
-        msg.className = "msg";
-        app.classList.add("unlocked");
-        document.getElementById("reward").classList.add("show");
-        sfxSuccess();
-        launchSparkles();
-      } else {
-        triggerCardAnim("shake");
-        sfxError();
-        showMsg(msg, "error", "Kód nesouhlasí. Zkontroluj jednotlivé dílky i jejich správné pořadí.");
-      }
-    };
-    document.getElementById("btn").onclick = check;
-    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
-    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
-  }
-
-  // --- Testovací přepínač ---
-  if (isDevMode) {
+  function renderDevBar() {
     const bar = document.getElementById("devBar");
+    if (!currentState.isDev) { bar.style.display = "none"; return; }
     bar.style.display = "flex";
-    const labels = { "1": "QR #1 Start", "2": "QR #2 Slepka", "3": "QR #3 Chodba", "4": "QR #4 Finále" };
-    bar.innerHTML = Object.entries(labels).map(([k, lbl]) =>
-      `<a href="?${k}&test" class="${page === k ? "active" : ""}">${lbl}</a>`
+    const items = [
+      ["1", "QR #1 Start"],
+      ["2", "QR #2 Slepka"],
+      ["3", "QR #3 Super→Šifra→Panel"],
+      ["4", "QR #4 Finále"]
+    ];
+    bar.innerHTML = items.map(([k, lbl]) =>
+      `<button type="button" class="${currentState.page === k ? "active" : ""}" data-p="${k}">${lbl}</button>`
     ).join("");
+    bar.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => navigateTo(btn.dataset.p);
+    });
   }
+
+  function renderApp(page, subStep = null) {
+    app.className = "card";
+    void app.offsetWidth;
+    renderDevBar();
+
+    // ==================== QR #1: START ====================
+    if (page === "1") {
+      const riddleHtml = CONFIG.krok1.hadankaRadky
+        .map((r, i) => `<span class="riddle-line" style="animation-delay:${0.16 + i * 0.14}s">${r}</span>`)
+        .join("") +
+        `<span class="riddle-question" style="animation-delay:${0.22 + CONFIG.krok1.hadankaRadky.length * 0.14}s">${CONFIG.krok1.hadankaOtazka}</span>`;
+
+      app.innerHTML = `
+        <div class="top-row">
+          <span class="badge">Krok 1 • Start mise</span>
+          <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Systém uzamčen</span></span>
+        </div>
+        <h1>🎄 Vánoční protokol aktivován</h1>
+        <p>Bezpečnostní systém zamkl všechny dárky na tajné místo. Pokud je chcete získat zpět, musíte projít celou sérií úkolů a posbírat <strong>4 dílky finálního kódu</strong>.</p>
+        <div class="riddle">${riddleHtml}</div>
+        <div class="input-row">
+          <input type="text" id="ans" placeholder="Zadej tajné heslo…" autocomplete="off" />
+          <button class="btn-primary" id="btn">Ověřit</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="reward" id="reward">
+          <strong>✅ Správně! První zámek povolil.</strong>
+          <div><span class="piece-box">${CONFIG.krok1.dilek1}</span></div>
+          <p class="muted" style="margin-bottom:6px;">Pečlivě si dílek poznamenej. Vaše další stopa zní:</p>
+          <div class="clue-quote">${CONFIG.krok1.stopaKuchyne}</div>
+        </div>
+        <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+        <div class="msg hint" id="hintBox">${CONFIG.krok1.napoveda}</div>
+      `;
+
+      const check = () => {
+        const val = norm(document.getElementById("ans").value);
+        const msg = document.getElementById("msg");
+        if (!val) return;
+        if (val === norm(CONFIG.krok1.heslo)) {
+          msg.className = "msg";
+          app.classList.add("unlocked");
+          document.getElementById("statusPill").classList.add("open");
+          document.getElementById("statusText").textContent = "Zámek #1 odemčen";
+          document.getElementById("reward").classList.add("show");
+          sfxSuccess(); launchSparkles();
+        } else if (CONFIG.krok1.chytakSlova.includes(val)) {
+          triggerCardAnim("tick-pulse"); sfxTickTak();
+          showMsg(msg, "warn", `<span class="clock-icon">⏱️</span>${CONFIG.krok1.chytakHlaska}`);
+        } else if (val === norm(CONFIG.krok1.chytakKodTrezoru)) {
+          triggerCardAnim("tick-pulse"); sfxTickTak();
+          showMsg(msg, "warn", "🔒 Chytrý postřeh! Tohle číslo ale nepatří sem – dobře si ho zapamatuj, ještě se bude hodit.");
+        } else {
+          triggerCardAnim("shake"); sfxError();
+          showMsg(msg, "error", "Tohle heslo nesedí. Zkus to znovu.");
+        }
+      };
+      document.getElementById("btn").onclick = check;
+      document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+      document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+    }
+
+    // ==================== QR #2: SLEPÁ ULIČKA (MINIMALISTICKÁ) ====================
+    else if (page === "2") {
+      app.innerHTML = `
+        <div class="big-emoji">🪤🎅</div>
+        <h1 style="text-align:center; margin-bottom:6px;">${CONFIG.krok2.nadpis}</h1>
+      `;
+    }
+
+    // ==================== QR #3: 3A SUPER → 3B VIGENÈRE → 3C PROJEKTOR ====================
+    else if (page === "3") {
+      const step = subStep || "3a";
+
+      if (step === "3a") {
+        app.classList.add("unlocked");
+        app.innerHTML = `
+          <div class="top-row">
+            <span class="badge">Správná cesta</span>
+            <span class="status-pill open"><span class="dot"></span>Ověřeno</span>
+          </div>
+          <div class="big-emoji">🎉✨</div>
+          <h1 style="text-align:center;">${CONFIG.krok3.superNadpis}</h1>
+          <p style="text-align:center;">${CONFIG.krok3.superText}</p>
+          <div style="text-align:center;">
+            <span class="piece-box">${CONFIG.krok3.dilek2}</span>
+          </div>
+          <p class="muted" style="text-align:center; margin-top:4px;">Poznamenejte si dílek a pojďme rozluštit šifru, která vás zavede dál.</p>
+          <button class="btn-primary btn-full" id="goCipher">Pokračovat k další šifře →</button>
+        `;
+        launchSparkles();
+        document.getElementById("goCipher").onclick = () => {
+          sfxSuccess();
+          renderApp("3", "3b");
+        };
+      }
+
+      else if (step === "3b") {
+        const encrypted = vigenereEncrypt(CONFIG.krok3.vigenerePlaintext, CONFIG.krok3.vigenereKlic);
+        app.innerHTML = `
+          <div class="top-row">
+            <span class="badge">Krok 4 • Vigenèrova šifra</span>
+            <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Zašifrováno</span></span>
+          </div>
+          <h1>📜 Tajný protokol</h1>
+          <p>Následující zpráva ukrývá <strong>třetí dílek kódu</strong> i místo, kde najdete další rekvizitu. Nejdřív ale musíte uhodnout <strong>klíčové slovo</strong> pro Vigenèrovu tabulku:</p>
+          <div class="riddle" style="margin:12px 0;">${CONFIG.krok3.vigenereHadankaKlice}</div>
+          <div class="cipher-box">${encrypted}</div>
+          <div class="input-row">
+            <input type="text" id="ans" placeholder="Zadej rozluštěný 3. dílek…" autocomplete="off" />
+            <button class="btn-primary" id="btn">Ověřit</button>
+          </div>
+          <div class="msg" id="msg"></div>
+          <div class="reward" id="reward">
+            <strong>✅ Šifra prolomena!</strong>
+            <div><span class="piece-box">${CONFIG.krok3.dilek3}</span></div>
+            <p style="margin-bottom:8px;">${CONFIG.krok3.stopaProjektor}</p>
+            <button class="btn-primary btn-full" id="goPanel">Přejít na temný ovládací panel →</button>
+          </div>
+          <button class="btn-hint" id="tableBtn">📋 Zobrazit / skrýt Vigenèrovu tabulku</button>
+          <div class="vig-wrap" id="vigWrap">${buildVigenereTableHtml()}</div>
+          <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+          <div class="msg hint" id="hintBox">${CONFIG.krok3.napovedaVigenere}</div>
+        `;
+
+        const check = () => {
+          const val = norm(document.getElementById("ans").value);
+          const msg = document.getElementById("msg");
+          if (!val) return;
+          const ok = CONFIG.krok3.vigenereOdpovedi.map(norm).includes(val);
+          if (ok) {
+            msg.className = "msg";
+            app.classList.add("unlocked");
+            document.getElementById("statusPill").classList.add("open");
+            document.getElementById("statusText").textContent = "Prolomeno";
+            document.getElementById("reward").classList.add("show");
+            sfxSuccess(); launchSparkles();
+          } else if (val === norm(CONFIG.krok3.vigenereKlic)) {
+            triggerCardAnim("tick-pulse"); sfxTickTak();
+            showMsg(msg, "warn", "⭐ Klíčové slovo máš správně! Teď pomocí něj rozlušti zašifrovanou zprávu a zadej nalezený dílek.");
+          } else {
+            triggerCardAnim("shake"); sfxError();
+            showMsg(msg, "error", "To ještě není správně rozluštěný dílek. Zkontroluj tabulku a klíčové slovo.");
+          }
+        };
+        document.getElementById("btn").onclick = check;
+        document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+        document.getElementById("tableBtn").onclick = () => document.getElementById("vigWrap").classList.toggle("show");
+        document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+        document.getElementById("goPanel").onclick = () => renderApp("3", "3c");
+      }
+
+      else if (step === "3c") {
+        app.innerHTML = `
+          <div class="top-row">
+            <span class="badge">Krok 5 • Světlo a stín</span>
+            <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Panel zamčen</span></span>
+          </div>
+          <h1>🔦 Temný ovládací panel</h1>
+          <p>Na první pohled jen změť tvarů, ve tmě ale odhalí pravdu. Složte tajemné těleso z chodby, zhasněte a posviťte skrz něj světlem.</p>
+          <div class="riddle">„S tečkou se koukej do tmy.“</div>
+          <div class="input-row">
+            <input type="text" id="ans" placeholder="Co se ukázalo ve tmě?" autocomplete="off" />
+            <button class="btn-primary" id="btn">Odemknout</button>
+          </div>
+          <div class="msg" id="msg"></div>
+          <div class="reward" id="reward">
+            <strong>❄️ Panel rozsvícen! Poslední dílek je váš.</strong>
+            <div><span class="piece-box">${CONFIG.krok3.dilek4}</span></div>
+            <p style="margin-bottom:0;">${CONFIG.krok3.stopaKoupelna}</p>
+          </div>
+          <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+          <div class="msg hint" id="hintBox">${CONFIG.krok3.napovedaProjektor}</div>
+        `;
+
+        const check = () => {
+          const val = norm(document.getElementById("ans").value);
+          const msg = document.getElementById("msg");
+          if (!val) return;
+          if (val === norm(CONFIG.krok3.hesloProjektor)) {
+            msg.className = "msg";
+            app.classList.add("unlocked");
+            document.getElementById("statusPill").classList.add("open");
+            document.getElementById("statusText").textContent = "Odemčeno";
+            document.getElementById("reward").classList.add("show");
+            sfxSuccess(); launchSparkles();
+          } else {
+            triggerCardAnim("shake"); sfxError();
+            showMsg(msg, "error", "Tenhle signál panel nepřijal. Zkontrolujte pořadí čtverců a orientaci teček.");
+          }
+        };
+        document.getElementById("btn").onclick = check;
+        document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+        document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+      }
+    }
+
+    // ==================== QR #4: FINÁLNÍ TREZOR ====================
+    else if (page === "4") {
+      app.innerHTML = `
+        <div class="top-row">
+          <span class="badge">Finále • Vánoční trezor</span>
+          <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Trezor uzamčen</span></span>
+        </div>
+        <h1>🔐 Finální zabezpečení</h1>
+        <p>Jste jen krok od dárků! Zadejte dohromady všechny <strong>4 dílky kódu</strong>, seřazené podle pravidla z falešného dárku.</p>
+        <div class="input-row">
+          <input type="text" id="ans" placeholder="Zadej finální kód…" autocomplete="off" />
+          <button class="btn-primary" id="btn">Otevřít</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="reward" id="reward">
+          <strong>🎉 Trezor odemčen! Dárky jsou ve sklepě!</strong>
+          <div class="photo-wrap">
+            <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
+                 onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';" />
+            <div class="photo-fallback" id="photoFallback" style="display:none;">
+              📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do stejné složky jako index.html.
+            </div>
+          </div>
+          <p><strong>Kde najdete klíč od sklepa?</strong><br>${CONFIG.krok4.polohaTrezurku}</p>
+          <div class="riddle" style="margin-bottom:0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
+        </div>
+        <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+        <div class="msg hint" id="hintBox">${CONFIG.krok4.napovedaWeb}</div>
+      `;
+
+      const check = () => {
+        const val = norm(document.getElementById("ans").value);
+        const msg = document.getElementById("msg");
+        if (!val) return;
+        if (val === norm(CONFIG.krok4.finalniKod)) {
+          msg.className = "msg";
+          app.classList.add("unlocked");
+          document.getElementById("statusPill").classList.add("open");
+          document.getElementById("statusText").textContent = "Odemčeno";
+          document.getElementById("reward").classList.add("show");
+          sfxSuccess(); launchSparkles();
+        } else {
+          triggerCardAnim("shake"); sfxError();
+          showMsg(msg, "error", "Kód nesouhlasí. Zkontroluj jednotlivé dílky i jejich správné pořadí.");
+        }
+      };
+      document.getElementById("btn").onclick = check;
+      document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+      document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+    }
+  }
+
+  renderApp(currentState.page);
 </script>
 </body>
 </html>
