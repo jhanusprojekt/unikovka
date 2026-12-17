@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vánoční protokol: Mise Dárky</title>
+  <style>
+    :root {
+      --bg1: #0b1915;
+      --bg2: #122922;
+      --card: rgba(18, 34, 29, 0.92);
+      --border: rgba(212, 175, 55, 0.35);
+      --gold: #e6c15c;
+      --gold-dark: #b98f28;
+      --red: #c93b3b;
+      --green: #2fa36b;
+      --text: #f4f1ea;
+      --muted: #a9bbb3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1b3b31 0%, var(--bg1) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 80px;
+      line-height: 1.55;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.55rem;
+      color: #fff;
+      line-height: 1.25;
+    }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.93rem; }
+    .riddle {
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 3px solid var(--gold);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-style: italic;
+      margin: 16px 0;
+      white-space: pre-line;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 1.05rem;
+      outline: none;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    input[type="text"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(230, 193, 92, 0.2);
+    }
+    button {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #161616;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-hint {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      width: 100%;
+      margin-top: 16px;
+      padding: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .msg.show { display: block; animation: fadeIn 0.25s ease; }
+    .msg.error { background: rgba(201, 59, 59, 0.22); border: 1px solid rgba(201, 59, 59, 0.55); color: #ffd4d4; }
+    .msg.warn  { background: rgba(230, 193, 92, 0.16); border: 1px solid rgba(230, 193, 92, 0.5); color: #fff1c2; }
+    .msg.hint  { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
+    .reward {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(47, 163, 107, 0.15);
+      border: 1px solid rgba(47, 163, 107, 0.55);
+      animation: fadeIn 0.35s ease;
+    }
+    .reward.show { display: block; }
+    .piece-box {
+      display: inline-block;
+      margin: 8px 0 12px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(230, 193, 92, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+    }
+    .clue-quote {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .photo-wrap {
+      margin: 14px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #000;
+      text-align: center;
+    }
+    .photo-wrap img {
+      width: 100%;
+      display: block;
+    }
+    .photo-fallback {
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .deadend-icon {
+      font-size: 2.8rem;
+      text-align: center;
+      margin: 4px 0 10px;
+    }
+    /* Testovací lišta (zobrazí se jen bez ?1..?4 nebo s ?test) */
+    .dev-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 15, 13, 0.95);
+      border-top: 1px solid var(--border);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 99;
+    }
+    .dev-bar a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .dev-bar a.active {
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<main class="card" id="app"></main>
+<nav class="dev-bar" id="devBar" style="display:none;"></nav>
+
+<script>
+  // =====================================================================
+  // HLAVNÍ NASTAVENÍ HRY – zde můžeš kdykoliv měnit texty, hesla i fotku
+  // =====================================================================
+  const CONFIG = {
+    // 1. START (?1)
+    krok1: {
+      heslo: "vánoce",                 // Skutečné heslo z hodin (nezáleží na velikosti/diakritice)
+      chytakSlova: ["hodiny", "hodin", "budik", "cas"],
+      chytakKodTrezoru: "4927",        // Kód z rubu QR #1 (kdyby ho zkusili zadat hned na startu)
+      dilek1: "Dílek #1: 7",           // Uprav až doladíme všechny 4 dílky
+      stopaKuchyne: "„Vařila myšička kašičku“",
+      hadanka:
+        "Nemám nohy, přesto stále běžím,\n" +
+        "na zdi nebo na poličce ležím.\n" +
+        "Dvě ruce mám, co pořád dokola jdou,\n" +
+        "a odměřují chvíli sváteční i všední.\n\n" +
+        "Kdo jsem?",
+      napoveda: "Slovo, na které ukazuje hádanka, není heslo do mobilu – jdi se na ten předmět podívat zblízka!"
+    },
+
+    // 2. SLEPÁ ULIČKA (?2) – z falešného papíru ve stolní hře
+    krok2: {
+      nadpis: "Ale ne… sladká návnada!",
+      text: "Nalétli jste na jednodušší cestu ze stolní hry. Tady žádné dárky ani další dílek kódu nejsou.",
+      rada: "Vraťte se zpátky k papírům a mřížce – ten druhý list nebyl ve hře náhodou. Někdy stačí změnit úhel pohledu."
+    },
+
+    // 3. CHODBA – STÍNOVÝ PROJEKTOR (?3)
+    krok3: {
+      heslo: "sníh",                   // Slovo promítnuté projektorem (přijme i "snih")
+      dilek4: "Dílek #4: 5",           // Uprav až doladíme všechny 4 dílky
+      stopaKoupelna: "Další stopu najdeš tam, kde se ráno i večer díváš sám sobě do očí.",
+      napoveda: "Zhasněte světlo, poskládejte všechny tři čtverce od nejmenšího okna k největšímu a pamatujte: s tečkou se koukej do tmy (tečka nahoře, směrem ke zdi). Pak zezadu posviťte baterkou mobilu."
+    },
+
+    // 4. FINÁLNÍ TREZOR (?4) – z falešného dárku
+    krok4: {
+      finalniKod: "7395",              // Složený kód ze všech 4 dílků (uprav podle finálních šifer)
+      fotkaSkryse: "sklep.jpg",        // Nahraj fotku do stejné složky jako index.html
+      polohaTrezurku: "Váš 3D trezůrek s klíčem od sklepa čeká ukrytý: [SEM DOPLŇ KONKRÉTNÍ MÍSTO V BYTĚ].",
+      napovedaTrezurek: "Kód k otevření trezůrku jste drželi v ruce už v úplně první minutě hry. Každá mince má dvě strany…",
+      napovedaWeb: "Poskládej všechny 4 dílky kódu, které jste cestou našli, přesně podle pravidla ze vzkazu u falešného dárku."
+    }
+  };
+
+  // --- Pomocná normalizace textu (odstraní diakritiku, mezery, velikost písmen) ---
+  function norm(str) {
+    return (str || "")
+      .toString()
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\s\-_]+/g, "");
+  }
+
+  // --- Zjištění aktuální obrazovky z URL (?1, ?2, ?3, ?4) ---
+  const search = window.location.search.replace("?", "").split("&")[0];
+  const isDevMode = !["1", "2", "3", "4"].includes(search) || window.location.search.includes("test");
+  const page = ["1", "2", "3", "4"].includes(search) ? search : "1";
+
+  const app = document.getElementById("app");
+
+  function showMsg(el, type, text) {
+    el.className = "msg show " + type;
+    el.textContent = text;
+  }
+
+  // --- VYKRESLENÍ JEDNOTLIVÝCH OBRAZOVEK ---
+  if (page === "1") {
+    app.innerHTML = `
+      <span class="badge">Krok 1 • Start mise</span>
+      <h1>🎄 Vánoční protokol aktivován</h1>
+      <p>Bezpečnostní systém zamkl všechny dárky na tajné místo. Pokud je chcete získat zpět, musíte projít celou sérií úkolů a posbírat <strong>4 dílky finálního kódu</strong>.</p>
+      <div class="riddle">${CONFIG.krok1.hadanka}</div>
+      <div class="input-row">
+        <input type="text" id="ans" placeholder="Zadej tajné heslo…" autocomplete="off" />
+        <button id="btn">Ověřit</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="reward" id="reward">
+        <strong>✅ Správně! První zámek povolil.</strong>
+        <div><span class="piece-box">${CONFIG.krok1.dilek1}</span></div>
+        <p class="muted" style="margin-bottom:6px;">Pečlivě si dílek poznamenej. Vaše další stopa zní:</p>
+        <div class="clue-quote">${CONFIG.krok1.stopaKuchyne}</div>
+      </div>
+      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+      <div class="msg hint" id="hintBox">${CONFIG.krok1.napoveda}</div>
+    `;
+
+    const check = () => {
+      const val = norm(document.getElementById("ans").value);
+      const msg = document.getElementById("msg");
+      if (!val) return;
+      if (val === norm(CONFIG.krok1.heslo)) {
+        msg.className = "msg";
+        document.getElementById("reward").classList.add("show");
+      } else if (CONFIG.krok1.chytakSlova.includes(val)) {
+        showMsg(msg, "warn", "⏱️ Tik tak… slovo máš správně, ale heslo ti neprozradím já. Běž se podívat přímo na ně!");
+      } else if (val === norm(CONFIG.krok1.chytakKodTrezoru)) {
+        showMsg(msg, "warn", "🔒 Chytrý postřeh! Tohle číslo ale nepatří sem – dobře si ho zapamatuj, ještě se bude hodit.");
+      } else {
+        showMsg(msg, "error", "Tohle heslo nesedí. Zkus to znovu.");
+      }
+    };
+    document.getElementById("btn").onclick = check;
+    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+  }
+
+  else if (page === "2") {
+    app.innerHTML = `
+      <span class="badge">Chyba trasy • Slepá ulička</span>
+      <div class="deadend-icon">🪤🎅</div>
+      <h1 style="text-align:center;">${CONFIG.krok2.nadpis}</h1>
+      <p style="text-align:center;">${CONFIG.krok2.text}</p>
+      <div class="riddle" style="font-style:normal; text-align:center;">${CONFIG.krok2.rada}</div>
+    `;
+  }
+
+  else if (page === "3") {
+    app.innerHTML = `
+      <span class="badge">Krok 5 • Světlo a stín</span>
+      <h1>🔦 Temný ovládací panel</h1>
+      <p>Na první pohled jen změť tvarů, ve tmě ale odhalí pravdu. Složte tajemné těleso, zhasněte a posviťte skrz něj světlem.</p>
+      <div class="riddle">„S tečkou se koukej do tmy.“</div>
+      <div class="input-row">
+        <input type="text" id="ans" placeholder="Co se ukázalo ve tmě?" autocomplete="off" />
+        <button id="btn">Odemknout</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="reward" id="reward">
+        <strong>❄️ Panel rozsvícen! Poslední dílek je váš.</strong>
+        <div><span class="piece-box">${CONFIG.krok3.dilek4}</span></div>
+        <p style="margin-bottom:0;">${CONFIG.krok3.stopaKoupelna}</p>
+      </div>
+      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+      <div class="msg hint" id="hintBox">${CONFIG.krok3.napoveda}</div>
+    `;
+
+    const check = () => {
+      const val = norm(document.getElementById("ans").value);
+      const msg = document.getElementById("msg");
+      if (!val) return;
+      if (val === norm(CONFIG.krok3.heslo)) {
+        msg.className = "msg";
+        document.getElementById("reward").classList.add("show");
+      } else {
+        showMsg(msg, "error", "Tenhle signál panel nepřijal. Zkontrolujte pořadí čtverců a orientaci teček.");
+      }
+    };
+    document.getElementById("btn").onclick = check;
+    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+  }
+
+  else if (page === "4") {
+    app.innerHTML = `
+      <span class="badge">Finále • Vánoční trezor</span>
+      <h1>🔐 Finální zabezpečení</h1>
+      <p>Jste jen krok od dárků! Zadejte dohromady všechny <strong>4 dílky kódu</strong>, seřazené podle pravidla z falešného dárku.</p>
+      <div class="input-row">
+        <input type="text" id="ans" placeholder="Zadej finální kód…" autocomplete="off" />
+        <button id="btn">Otevřít</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="reward" id="reward">
+        <strong>🎉 Trezor odemčen! Dárky jsou ve sklepě!</strong>
+        <div class="photo-wrap">
+          <img src="${CONFIG.krok4.fotkaSkryse}" alt="Skrýš dárků ve sklepě"
+               onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';" />
+          <div class="photo-fallback" id="photoFallback" style="display:none;">
+            📷 Zde se zobrazí fotka <strong>${CONFIG.krok4.fotkaSkryse}</strong>, až ji nahraješ do stejné složky jako index.html.
+          </div>
+        </div>
+        <p><strong>Kde najdete klíč od sklepa?</strong><br>${CONFIG.krok4.polohaTrezurku}</p>
+        <div class="riddle" style="margin-bottom:0;">🔑 ${CONFIG.krok4.napovedaTrezurek}</div>
+      </div>
+      <button class="btn-hint" id="hintBtn">💡 Potřebujeme nápovědu</button>
+      <div class="msg hint" id="hintBox">${CONFIG.krok4.napovedaWeb}</div>
+    `;
+
+    const check = () => {
+      const val = norm(document.getElementById("ans").value);
+      const msg = document.getElementById("msg");
+      if (!val) return;
+      if (val === norm(CONFIG.krok4.finalniKod)) {
+        msg.className = "msg";
+        document.getElementById("reward").classList.add("show");
+      } else {
+        showMsg(msg, "error", "Kód nesouhlasí. Zkontroluj jednotlivé dílky i jejich správné pořadí.");
+      }
+    };
+    document.getElementById("btn").onclick = check;
+    document.getElementById("ans").addEventListener("keydown", e => e.key === "Enter" && check());
+    document.getElementById("hintBtn").onclick = () => document.getElementById("hintBox").classList.toggle("show");
+  }
+
+  // --- Testovací přepínač jen pro přípravu ---
+  if (isDevMode) {
+    const bar = document.getElementById("devBar");
+    bar.style.display = "flex";
+    const labels = { "1": "QR #1 Start", "2": "QR #2 Slepka", "3": "QR #3 Chodba", "4": "QR #4 Finále" };
+    bar.innerHTML = Object.entries(labels).map(([k, lbl]) =>
+      `<a href="?${k}&test" class="${page === k ? "active" : ""}">${lbl}</a>`
+    ).join("");
+  }
+</script>
+</body>
+</html>
